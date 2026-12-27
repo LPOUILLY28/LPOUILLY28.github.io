@@ -99,17 +99,24 @@ export const projects = [
 },
 {
   id: 'so-101', group: 'Robotics', stop: true, title: 'Leader and follower arms for imitation learning',
-  org: 'SO-101 leader and follower arms', when: 'Since September 2025', drive: true,
-  lead: 'I built this pair for imitation learning. You move the leader, the follower copies it, and every joint is recorded as training data for a neural network.',
-  facts: [['Arms assembled, wired and calibrated', '2'], ['Axes per arm', '6']],
+  org: 'SO-101 learning stack, personal project', when: 'Since September 2025', team: '6 people, with five Arts et Métiers classmates', role: 'I started and led the project, on my own SO-101 arms', drive: true,
+  lead: 'You move the leader, the follower copies it, and every joint is recorded. From those recordings an ACT policy learns to pick and place. Around it, we built a digital twin, a vision pipeline and a gripper that learns how hard to close.',
+  facts: [['Demonstrations recorded for the ACT policy', '50'], ['Training on one A100 GPU, 100,000 steps', 'about 1 h 30'], ['Digital twin, driven by the real leader', '100 Hz']],
+  tools: 'LeRobot, MuJoCo, OpenCV, Arduino, Python',
   scene: 'The arm on the pedestal leads and the arm on the rail copies it.',
   cover: 'lr-arm',
   details: [
-    { h: 'Why two arms', p: ['The SO-101 is a low-cost, open-source arm made for AI research. A person moves the leader by hand, the follower reproduces the movement, and the recordings become training data. The robot then learns the task from those examples.'],
-      media: [['lr-arm', 'The leader and follower arms I assembled']] },
-    { h: 'Building them', p: ['I did the full electromechanical integration, turning printed parts and calibrated actuators into one kinematic chain.'],
-      list: ['Assembled the pitch, roll and gripper mechanisms, with bearings to keep friction to a minimum', 'Routed servo cables through the hollow parts so nothing binds over the full range of motion', 'Checked that the motors can be back-driven smoothly by hand, which teleoperation depends on'] },
-    { h: 'What I am working on now', p: ['I am using the LeRobot framework to train manipulation policies with imitation and reinforcement learning, and validating control, sensor feedback and motion planning step by step.'] } ]
+    { h: 'The two arms', p: ['The SO-101 is a low-cost, open-source arm made for AI research. I assembled and calibrated the pair, from the printed parts to the servo cables routed through them, and checked that the joints can be back-driven smoothly by hand, which teleoperation depends on. The work started around the Hugging Face and AMD hackathon in 2025 and continued at Arts et Métiers.'],
+      media: [['lr-arm', 'The leader and follower arms I assembled'], ['so-setup', 'The full setup, with a phone as the external camera']] },
+    { h: 'Imitation learning', p: ['We recorded 50 teleoperated episodes of one task, picking a blue object and placing it in a bin, and trained an ACT policy on them. Training took about 1 h 30 for 100,000 steps on an A100. The analysis of the recordings showed a mean control delay of 3 steps, about 100 ms.'] },
+    { h: 'Digital twin', p: ['The physical leader drives a virtual follower in MuJoCo at 100 Hz, with a cube and a bin that obey physics. It lets us prepare demonstrations without risking the hardware. A first version with Pinocchio and Rerun only displayed the arm, so we dropped it.'],
+      media: [['so-sim', 'The virtual follower, the cube and the bin in MuJoCo']] },
+    { h: 'Vision', p: ['An external camera finds the object by colour and gives its position in centimetres in the robot frame, after a chessboard calibration and a hand-eye calibration. An orchestrator then starts the pick only when the object has been recognised, and otherwise keeps the arm still.'],
+      media: [['so-vision', 'The detected object and its position in the robot frame']] },
+    { h: 'A gripper that learns how hard to close', p: ['A piezoelectric sensor on the gripper, read by an Arduino, measures the contact. A Q-learning agent uses the peak and the slope of that signal to choose one of five closing levels. After 20 trials the grasps chosen by the learned policy all succeeded, which is a small sample.'],
+      media: [['so-piezo', 'The piezoelectric sensor on the gripper']] },
+    { h: 'Limits and next steps', list: ['The hand-eye error is 5.67 cm, because the calibration poses were too close together', 'The vision assumes a flat table at a fixed height', 'The piezo sensor feels contact but not a sustained force, and soft and rigid objects can look alike', 'Next: a custom policy in LeRobot, a learned detector, and simulated episodes to pre-train policies'] } ],
+  links: [['Code on GitHub', 'https://github.com/LPOUILLY28/PROJET_LeROBOT_SO101_ARM']]
 },
 {
   id: 'hackathon', group: 'Robotics', stop: true, title: 'A robot that plays tic-tac-toe',
