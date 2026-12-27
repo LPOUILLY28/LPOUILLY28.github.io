@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Image classification with a CNN · Léo Pouilly</title>
+<meta name="description" content="We trained a convolutional network on 70,000 handwritten digits, then reused what it learned to recognise clothes.">
+<meta name="author" content="Léo Pouilly">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f3">
+<link rel="canonical" href="https://leopouilly.com/projects/image-classification.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Image classification with a CNN">
+<meta property="og:description" content="We trained a convolutional network on 70,000 handwritten digits, then reused what it learned to recognise clothes.">
+<meta property="og:image" content="https://leopouilly.com/media/ai-mnist.webp">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page">
+<header id="bar"><a href="../index.html#earlier-work" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
+<main class="paper">
+<header><h1 id="sheet-title" tabindex="-1">Image classification with a CNN</h1><p class="where">Supervised image classification with CNNs. September 2024 to January 2025.</p></header>
+  <div class="abstract"><p>We trained a convolutional network on 70,000 handwritten digits, then reused what it learned to recognise clothes.</p></div>
+  <table class="res"><tbody><tr><th scope="row">Accuracy on MNIST digits</th><td>98%</td></tr><tr><th scope="row">On Fashion MNIST, with three models voting</th><td>89.8%</td></tr></tbody></table><p class="links"><a href="../PDF/PJT%20IA%201A%20ANGLAIS.pdf" target="_blank" rel="noopener">Project report (PDF)</a></p>
+  <article><h2>Reading digits</h2><p>The network alternates convolution layers, which extract features, with pooling layers, and ends in dense layers that classify. On MNIST it reached 98% accuracy.</p><div class="media n3"><figure><img src="../media/ai-layers.webp" alt="The layers of the network" width="723" height="349" loading="lazy"><figcaption>Figure 1. The layers of the network</figcaption></figure><figure><img src="../media/ai-matrix.webp" alt="Confusion matrix on MNIST" width="754" height="656" loading="lazy"><figcaption>Figure 2. Confusion matrix on MNIST</figcaption></figure><figure><img src="../media/ai-mnist.webp" alt="Digits it misread. P is the prediction, T the truth" width="837" height="628" loading="lazy"><figcaption>Figure 3. Digits it misread. P is the prediction, T the truth</figcaption></figure></div></article><article><h2>From digits to clothes</h2><p>For Fashion MNIST, with 10 classes of clothing, we used the trained network as a feature extractor and compared a k-nearest neighbours classifier (k = 10) with the standard dense layer. The first model reached 89%. Shirts, T-shirts and coats were the hardest to tell apart.</p><div class="media n2"><figure><img src="../media/ai-fashion.webp" alt="Clothes it misread" width="999" height="510" loading="lazy"><figcaption>Figure 4. Clothes it misread</figcaption></figure><figure><img src="../media/ai-fmatrix.webp" alt="Confusion matrix on Fashion MNIST" width="654" height="618" loading="lazy"><figcaption>Figure 5. Confusion matrix on Fashion MNIST</figcaption></figure></div></article><article><h2>Three models voting</h2><p>We combined the first network, a version with sigmoid activation and dropout, and a version with ReLU, one layer fewer and dropout. A unanimous answer wins, then a majority of two, with a rule for when all three differ. That raised accuracy to about 89.8%.</p><div class="media n2"><figure><img src="../media/ai-curve1.webp" alt="Learning curves, first model" width="473" height="402" loading="lazy"><figcaption>Figure 6. Learning curves, first model</figcaption></figure><figure><img src="../media/ai-curve2.webp" alt="Learning curves, second model" width="499" height="409" loading="lazy"><figcaption>Figure 7. Learning curves, second model</figcaption></figure></div></article>
+  <footer><p>Next: <a href="../projects/arbitrage.html" data-open="arbitrage">Arbitrage in tennis betting odds</a></p></footer>
+</main>
+</body>
+</html>

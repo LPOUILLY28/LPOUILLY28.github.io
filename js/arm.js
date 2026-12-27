@@ -1,51 +1,39 @@
-// The guide robot: a large version of the printed SO-101 follower arm, with inverse kinematics.
-import * as THREE from 'three';
-import { mat, group, box, cyl, slab, tube } from './kit.js';
+// The guide robot: a generic six-axis industrial arm with a parallel gripper and its own inverse kinematics.
+import { mat, group, box, cyl, lathe, torus } from './kit.js';
 
 export const L1 = 1.55, L2 = 1.45, L3 = 1.05, SHOULDER = 1.02;
 
-const plate = (p, len, z) => {              // a printed side plate with rounded ends and screws
-  const n = 10, pts = [];
-  for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + Math.PI * i / n; pts.push([.27 * Math.cos(a), .27 * Math.sin(a)]); }
-  for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + Math.PI * i / n; pts.push([len + .22 * Math.cos(a), .22 * Math.sin(a)]); }
-  slab(p, mat.teal, pts, .06, 0, 0, z, .015);
-  for (const x of [0, len]) for (const [a, b] of [[.1, .1], [-.1, .1], [.1, -.1], [-.1, -.1]]) cyl(p, mat.steel, .025, .04, x + a, b, z + Math.sign(z) * .04, 'z', .025, 10);
+// A joint housing along z: painted body, dark seam, cap with a thin status ring.
+const joint = (p, r, len, z = 0, x = 0) => {
+  const g = group(p, x, 0, z), b = lathe(g, mat.shell, [[0, -len / 2], [r * .8, -len / 2], [r * .95, -len / 2 + r * .08], [r, -len / 2 + r * .25], [r, len / 2 - r * .3]]);
+  b.rotation.x = Math.PI / 2; cyl(g, mat.joint, r * 1.01, r * .14, 0, 0, len / 2 - r * .23, 'z', r * 1.01, 48);
+  const cap = lathe(g, mat.shell, [[r, 0], [r, r * .1], [r * .93, r * .22], [r * .78, r * .29], [0, r * .31]]); cap.rotation.x = Math.PI / 2; cap.position.z = len / 2 - r * .16; return g;
 };
-const link = (p, len) => {
-  plate(p, len, .26); plate(p, len, -.26);
-  box(p, mat.teal, len - .5, .34, .46, len / 2, 0, 0, .06);
-  box(p, mat.servo, .42, .36, .44, .02, 0, 0, .04);
-  for (const x of [-.16, .1]) { const v = box(p, mat.servo, .3, .055, .02, len / 2 + x, .03, .236, 0); v.rotation.z = .6; }
-  cyl(p, mat.steel, .13, .64, 0, 0, 0, 'z');
+// A structural tube along x that flares into the housings at both ends.
+const beam = (p, len, r, z, a, b) => {
+  const s = [[r * 1.2, a], [r * 1.16, a + .07], [r * 1.02, a + .2], [r, a + .34], [r * .94, len - b - .3], [r * .97, len - b - .18], [r * 1.08, len - b]], o = lathe(p, mat.shell, s, 0, 0, z); o.rotation.z = -Math.PI / 2;
+  cyl(p, mat.joint, r * 1.03, .035, a + .36, 0, z, 'x', r * 1.03, 40); return o;
 };
-const ribbon = (p, pts) => [mat.wireRed, mat.wireWhite, mat.wireBlack].forEach((m, i) => tube(p, m, pts.map(a => [a[0], a[1], a[2] + i * .035]), .017, true, 24));
 
 export function makeArm() {
   const root = group(), yaw = group(root, 0, .45);
-  box(root, mat.tealDark, 1.15, .22, 1.1, 0, .11, 0, .06);
-  cyl(root, mat.servo, .42, .22, 0, .33, 0);
-  box(yaw, mat.teal, .74, .62, .78, 0, .3, 0, .08);
-  box(yaw, mat.servo, .5, .4, .8, .03, .3, 0, .03);
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const d = box(yaw, mat.servo, .07, .07, .02, -.24 + i * .16, .2 + j * .18, .405, 0); d.rotation.z = .785; }
+  cyl(root, mat.joint, .44, .07, 0, .035, 0, 'y', .44, 48); lathe(root, mat.shell, [[.4, .07], [.4, .1], [.33, .17], [.31, .24], [.31, .43]]); cyl(root, mat.joint, .315, .045, 0, .44, 0, 'y', .315, 48);
+  lathe(yaw, mat.shell, [[.31, .02], [.31, .5], [.29, .74], [.2, .84], [0, .87]]);
+  joint(yaw, .29, .62, .05).position.y = SHOULDER - .45;
   const a = group(yaw, 0, SHOULDER - .45), b = group(a, L1), c = group(b, L2), roll = group(c), hand = group(roll, L3);
-  link(a, L1); link(b, L2);
-  ribbon(a, [[-.1, .1, -.02], [-.2, .62, 0], [.35, .5, 0], [.9, .26, 0], [L1 - .2, .5, 0], [L1, .2, 0]]);
-  ribbon(b, [[.1, .1, 0], [.3, .6, 0], [.8, .3, 0], [L2 - .1, .45, 0], [L2 + .1, .1, 0]]);
-  box(c, mat.servo, .34, .34, .4, 0, 0, 0, .03); cyl(c, mat.steel, .12, .6, 0, 0, 0, 'z');
-  // Gripper: body, camera on its bracket, one fixed jaw and one moving jaw.
-  box(roll, mat.teal, .44, .46, .5, .3, 0, 0, .08); box(roll, mat.servo, .24, .3, .54, .3, 0, 0, .03);
-  box(roll, mat.teal, .5, .05, .3, .42, .36, 0, .02); cyl(roll, mat.servo, .08, .16, .6, .28, 0); cyl(roll, mat.steel, .055, .03, .6, .19, 0);
-  const jaw = (s) => {
-    const g = group(roll, .5, 0, s * .17);
-    const o = slab(g, mat.teal, [[-.08, .02], [.16, .16], [.62, .06], [.66, 0], [.6, -.03], [-.08, -.1]], .26, 0, 0, 0, .02); o.rotation.x = s * Math.PI / 2;
-    return g;
-  };
-  const j1 = jaw(1), j2 = jaw(-1);
+  // The upper arm sits to one side of the forearm, as on real machines, so the elbow can fold.
+  joint(a, .28, .4, .5); beam(a, L1, .165, .5, .2, .16); joint(a, .235, .42, .46, L1);
+  joint(b, .225, .44, .06); beam(b, L2, .13, .02, .16, .12); joint(b, .175, .38, .04, L2);
+  joint(c, .165, .34, -.2); lathe(c, mat.shell, [[.155, .02], [.155, .26], [.15, .3]], 0, 0, 0).rotation.z = -Math.PI / 2; cyl(c, mat.joint, .152, .03, .32, 0, 0, 'x', .152, 40);
+  // Tool flange, status ring and gripper body, then two fingers that slide.
+  cyl(roll, mat.shell, .15, .1, .385, 0, 0, 'x', .15, 40); const ring = torus(roll, mat.glow, .147, .012, .44); ring.rotation.y = Math.PI / 2; ring.castShadow = false;
+  lathe(roll, mat.black, [[.13, .44], [.13, .5], [.11, .54], [.11, .6]]).rotation.z = -Math.PI / 2;
+  box(roll, mat.black, .16, .2, .5, .66, 0, 0, .03); box(roll, mat.steel, .02, .07, .46, .745, 0, 0, .004);
+  box(roll, mat.joint, .12, .12, .2, .55, .17, 0, .02); cyl(roll, mat.black, .035, .03, .62, .17, 0, 'x');       // wrist camera
+  const finger = s => { const g = group(roll, .75, 0, 0); box(g, mat.black, .08, .13, .1, .04, 0, s * .05, .015); box(g, mat.black, .34, .11, .05, .22, 0, s * .055, .012); box(g, mat.joint, .15, .1, .02, .31, 0, s * .022, .004); return g; };
+  const f1 = finger(1), f2 = finger(-1);
   const q = { yaw: Math.PI / 2, a: 2, b: -2.3, c: .3, roll: 0, grip: .3 };
-  const pose = (k = q) => {
-    yaw.rotation.y = k.yaw; a.rotation.z = k.a; b.rotation.z = k.b; c.rotation.z = k.c; roll.rotation.x = k.roll;
-    j1.rotation.y = -k.grip * .5; j2.rotation.y = k.grip * .5;
-  };
+  const pose = (k = q) => { yaw.rotation.y = k.yaw; a.rotation.z = k.a; b.rotation.z = k.b; c.rotation.z = k.c; roll.rotation.x = k.roll; const w = .02 + Math.min(Math.max(k.grip, 0), 1) * .16; f1.position.z = w; f2.position.z = -w; };
   // Joint angles that bring the gripper tip to (x, y, z), measured from the base, with pitch phi.
   const solve = (x, y, z, phi) => {
     const r = Math.hypot(x, z) || .001, wx = r - L3 * Math.cos(phi), wy = y - SHOULDER - L3 * Math.sin(phi);

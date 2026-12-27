@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sizing a 22‑metre glider wing · Léo Pouilly</title>
+<meta name="description" content="From choosing the airfoil to sizing the spar, for a 500 kg glider flying at 80 km/h. I used analytical models, CFD in Siemens CCM+ and FEA in Abaqus.">
+<meta name="author" content="Léo Pouilly">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f3">
+<link rel="canonical" href="https://leopouilly.com/projects/glider-wing.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Sizing a 22‑metre glider wing">
+<meta property="og:description" content="From choosing the airfoil to sizing the spar, for a 500 kg glider flying at 80 km/h. I used analytical models, CFD in Siemens CCM+ and FEA in Abaqus.">
+<meta property="og:image" content="https://leopouilly.com/media/wing-glider.webp">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page">
+<header id="bar"><a href="../index.html#earlier-work" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
+<main class="paper">
+<header><h1 id="sheet-title" tabindex="-1">Sizing a 22‑metre glider wing</h1><p class="where">Aerodynamics and structures project. Arts et Métiers.</p></header>
+  <div class="abstract"><p>From choosing the airfoil to sizing the spar, for a 500 kg glider flying at 80 km/h. I used analytical models, CFD in Siemens CCM+ and FEA in Abaqus.</p></div>
+  <table class="res"><tbody><tr><th scope="row">Best lift-to-drag ratio of the Clark Y, against 70 for the RAF 27</th><td>115</td></tr><tr><th scope="row">Aluminium for the rectangular spar</th><td>7075-T6</td></tr></tbody></table><p class="links"><a href="../PDF/PJT%20Aile/CR_PJT_Aile_ANGLAIS.pdf" target="_blank" rel="noopener">Preliminary report (PDF)</a><a href="../PDF/PJT%20Aile/Compte%20rendu%20PJT%20maillage%20(Siemens%20CCM).pdf" target="_blank" rel="noopener">CFD and mesh report (PDF)</a><a href="../PDF/PJT%20Aile/CR_PJT_AILE_D_AVION_GROLET_ANGLAIS.pdf" target="_blank" rel="noopener">Structural report (PDF)</a></p>
+  <article><h2>Choosing the airfoil</h2><p>We compared the RAF 27 and the Clark Y at a Reynolds number of 1.78 × 10⁶. The Clark Y won, with a maximum lift-to-drag ratio of 115 against 70 and a stall angle of 14.7°.</p><div class="media n3"><figure><img src="../media/wing-foils.webp" alt="The two airfoils" width="896" height="506" loading="lazy"><figcaption>Figure 1. The two airfoils</figcaption></figure><figure><img src="../media/wing-polars.webp" alt="Lift and drag curves" width="762" height="688" loading="lazy"><figcaption>Figure 2. Lift and drag curves</figcaption></figure><figure><img src="../media/wing-profile.webp" alt="The wing section" width="750" height="547" loading="lazy"><figcaption>Figure 3. The wing section</figcaption></figure></div></article><article><h2>Simulating the flow</h2><p>We checked the coefficients in Siemens CCM+, starting with a mesh convergence study so the results did not depend on the grid. We tested inviscid, laminar and turbulent flow, and chose the k-epsilon model over k-omega for its robustness and stable convergence. The simulation confirmed the lift and showed the turbulent wake at the trailing edge.</p><div class="media n2"><figure><img src="../media/wing-mesh.webp" alt="Mesh around the airfoil" width="973" height="482" loading="lazy"><figcaption>Figure 4. Mesh around the airfoil</figcaption></figure><figure><img src="../media/wing-ke.webp" alt="k-epsilon results" width="951" height="677" loading="lazy"><figcaption>Figure 5. k-epsilon results</figcaption></figure></div></article><article><h2>Sizing the spar</h2><p>With Euler-Bernoulli beam models and Abaqus, we compared a hollow circular spar with a rectangular one. The rectangular spar in aluminium 7075-T6 was the best solution for deflection, stress and mass, and stayed stable on the ground and in flight.</p><div class="media n3"><figure><img src="../media/wing-fea1.webp" alt="Wing deflection in Abaqus" width="910" height="504" loading="lazy"><figcaption>Figure 6. Wing deflection in Abaqus</figcaption></figure><figure><img src="../media/wing-fea2.webp" alt="Spar analysis" width="887" height="377" loading="lazy"><figcaption>Figure 7. Spar analysis</figcaption></figure><figure><img src="../media/wing-glider.webp" alt="The glider" width="723" height="393" loading="lazy"><figcaption>Figure 8. The glider</figcaption></figure></div></article>
+  <footer><p>Next: <a href="../projects/image-classification.html" data-open="image-classification">Image classification with a CNN</a></p></footer>
+</main>
+</body>
+</html>

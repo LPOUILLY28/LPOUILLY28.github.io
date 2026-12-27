@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shoulder implant, test and simulation · Léo Pouilly</title>
+<meta name="description" content="I moulded a glenoid implant, loaded it to 150 N in the lab, then rebuilt the test in Abaqus. The simulation and the machine agree.">
+<meta name="author" content="Léo Pouilly">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f3">
+<link rel="canonical" href="https://leopouilly.com/projects/shoulder-implant.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shoulder implant, test and simulation">
+<meta property="og:description" content="I moulded a glenoid implant, loaded it to 150 N in the lab, then rebuilt the test in Abaqus. The simulation and the machine agree.">
+<meta property="og:image" content="https://leopouilly.com/media/sh-press.webp">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page">
+<header id="bar"><a href="../index.html#earlier-work" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
+<main class="paper">
+<header><h1 id="sheet-title" tabindex="-1">Shoulder implant, test and simulation</h1><p class="where">REPCE, biomechanics and materials science. Arts et Métiers.</p></header>
+  <div class="abstract"><p>I moulded a glenoid implant, loaded it to 150 N in the lab, then rebuilt the test in Abaqus. The simulation and the machine agree.</p></div>
+  <table class="res"><tbody><tr><th scope="row">Measured displacement at 150 N</th><td>0.228 mm</td></tr><tr><th scope="row">Displacement predicted by the model</th><td>0.2281 mm</td></tr></tbody></table><p class="links"><a href="../PDF/REPCE_ABAQUS_POUILLY_LEO_ANGL.pdf" target="_blank" rel="noopener">Abaqus report (PDF)</a></p>
+  <article><h2>Making the implant</h2><p>We studied the anatomy of the glenohumeral joint to set the geometry, and chose a keeled glenoid design. I moulded it in Zortrax Resin Basic, a photopolymer with a Young’s modulus of about 2.2 GPa, poured into a silicone mould and cured.</p><div class="media n3"><figure><img src="../media/sh-anatomy.webp" alt="Studying the joint" width="909" height="643" loading="lazy"><figcaption>Figure 1. Studying the joint</figcaption></figure><figure><img src="../media/sh-pour.webp" alt="Pouring the resin" width="1050" height="1400" loading="lazy"><figcaption>Figure 2. Pouring the resin</figcaption></figure><figure><img src="../media/sh-place.webp" alt="Placing the implant in its support" width="1050" height="1400" loading="lazy"><figcaption>Figure 3. Placing the implant in its support</figcaption></figure></div></article><article><h2>Testing it</h2><p>The implant sat in a foam block standing in for the scapula. A hydraulic machine pressed on it through a localised indenter, up to 150 N of axial compression. We measured a vertical displacement of 0.228 mm.</p><div class="media n2"><figure><video src="../media/v-press.mp4" poster="../media/v-press.webp" controls playsinline preload="none" width="480" height="848" aria-label="Cyclic compression test"></video><figcaption>Figure 4. Cyclic compression test</figcaption></figure><figure><img src="../media/sh-press.webp" alt="The indenter above the implant" width="1050" height="1400" loading="lazy"><figcaption>Figure 5. The indenter above the implant</figcaption></figure></div></article><article><h2>Simulating it</h2><p>I built a digital twin in Abaqus/CAE with quadratic tetrahedral elements (C3D10). The hard part was the boundary conditions, since the first attempts gave rigid body motion. Partitioning the edges of the contact surface let me apply constraints that behave like the foam.</p><p>With the Young’s modulus tuned to 2200 MPa, the model gave 0.2281 mm.</p><div class="media n1"><figure><img src="../media/sh-fea.webp" alt="Displacement field in Abaqus" width="655" height="329" loading="lazy"><figcaption>Figure 6. Displacement field in Abaqus</figcaption></figure></div></article>
+  <footer><p>Next: <a href="../projects/glider-wing.html" data-open="glider-wing">Sizing a 22‑metre glider wing</a></p></footer>
+</main>
+</body>
+</html>

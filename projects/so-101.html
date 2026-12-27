@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leader and follower arms for imitation learning · Léo Pouilly</title>
+<meta name="description" content="I built this pair for imitation learning. You move the leader, the follower copies it, and every joint is recorded as training data for a neural network.">
+<meta name="author" content="Léo Pouilly">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f3">
+<link rel="canonical" href="https://leopouilly.com/projects/so-101.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Leader and follower arms for imitation learning">
+<meta property="og:description" content="I built this pair for imitation learning. You move the leader, the follower copies it, and every joint is recorded as training data for a neural network.">
+<meta property="og:image" content="https://leopouilly.com/media/lr-arm.webp">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page">
+<header id="bar"><a href="../index.html#so-101" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
+<main class="paper">
+<header><h1 id="sheet-title" tabindex="-1">Leader and follower arms for imitation learning</h1><p class="where">SO-101 leader and follower arms. Since September 2025.</p></header>
+  <div class="abstract"><p>I built this pair for imitation learning. You move the leader, the follower copies it, and every joint is recorded as training data for a neural network.</p></div>
+  <table class="res"><tbody><tr><th scope="row">Arms assembled, wired and calibrated</th><td>2</td></tr><tr><th scope="row">Axes per arm</th><td>6</td></tr></tbody></table>
+  <article><h2>Why two arms</h2><p>The SO-101 is a low-cost, open-source arm made for AI research. A person moves the leader by hand, the follower reproduces the movement, and the recordings become training data. The robot then learns the task from those examples.</p><div class="media n1"><figure><img src="../media/lr-arm.webp" alt="The leader and follower arms I assembled" width="1050" height="1400" loading="lazy"><figcaption>Figure 1. The leader and follower arms I assembled</figcaption></figure></div></article><article><h2>Building them</h2><p>I did the full electromechanical integration, turning printed parts and calibrated actuators into one kinematic chain.</p><ul><li>Assembled the pitch, roll and gripper mechanisms, with bearings to keep friction to a minimum</li><li>Routed servo cables through the hollow parts so nothing binds over the full range of motion</li><li>Checked that the motors can be back-driven smoothly by hand, which teleoperation depends on</li></ul></article><article><h2>What I am working on now</h2><p>I am using the LeRobot framework to train manipulation policies with imitation and reinforcement learning, and validating control, sensor feedback and motion planning step by step.</p></article>
+  <footer><p>Next: <a href="../projects/hackathon.html" data-open="hackathon">A robot that plays tic-tac-toe</a></p></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A robot that plays tic-tac-toe · Léo Pouilly</title>
+<meta name="description" content="AMD and Hugging Face hosted it. Our robot sees the board, decides with a vision-language model, and moves with a policy learned by imitation.">
+<meta name="author" content="Léo Pouilly">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f3">
+<link rel="canonical" href="https://leopouilly.com/projects/hackathon.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A robot that plays tic-tac-toe">
+<meta property="og:description" content="AMD and Hugging Face hosted it. Our robot sees the board, decides with a vision-language model, and moves with a policy learned by imitation.">
+<meta property="og:image" content="https://leopouilly.com/media/lr-setup.webp">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page">
+<header id="bar"><a href="../index.html#hackathon" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
+<main class="paper">
+<header><h1 id="sheet-title" tabindex="-1">A robot that plays tic-tac-toe</h1><p class="where">AMD Robotics Hackathon, Station F, Paris. 2025.</p></header>
+  <div class="abstract"><p>AMD and Hugging Face hosted it. Our robot sees the board, decides with a vision-language model, and moves with a policy learned by imitation.</p></div>
+  <table class="res"><tbody><tr><th scope="row">Team</th><td>4 people</td></tr><tr><th scope="row">Pipeline</th><td>see, decide, act</td></tr></tbody></table>
+  <article><h2>The robot</h2><p>We built a complete pipeline with LeRobot. Vision reads the board, a vision-language model chooses the move, and a policy trained by imitation learning carries it out.</p><div class="media n2"><figure><video src="../media/v-lerobot.mp4" poster="../media/v-lerobot.webp" controls playsinline preload="none" width="480" height="848" aria-label="A training episode recorded during the hackathon"></video><figcaption>Figure 1. A training episode recorded during the hackathon</figcaption></figure><figure><img src="../media/lr-setup.webp" alt="Our setup, with the board under the arm" width="1050" height="1400" loading="lazy"><figcaption>Figure 2. Our setup, with the board under the arm</figcaption></figure></div></article><article><h2>What was hard</h2><p>Merging our datasets gave us trouble. It taught me a great deal about imitation learning and about the practical limits of real robots.</p><div class="media n2"><figure><img src="../media/lr-team.webp" alt="The team" width="1050" height="1400" loading="lazy"><figcaption>Figure 3. The team</figcaption></figure><figure><img src="../media/lr-space.webp" alt="Station F during the hackathon" width="1050" height="1400" loading="lazy"><figcaption>Figure 4. Station F during the hackathon</figcaption></figure></div></article><article><h2>Thank you</h2><p>To AMD and Hugging Face, to Steven Palma and Guruprasad MP, and to my teammates Eric Huang, Victor Gomez and Ammar Moise.</p></article>
+  <footer><p>Next: <a href="../projects/formula-student.html" data-open="formula-student">Formula Student single-seater</a></p></footer>
+</main>
+</body>
+</html>

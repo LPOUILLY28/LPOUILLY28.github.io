@@ -1,17 +1,13 @@
-// Shared materials and small modelling helpers for the 3D world.
+// Shared materials and small modelling helpers for the 3D world. One quiet palette: painted metal, graphite, one blue.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'rounded-box';
 
 const std = (color, roughness = .55, metalness = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+export const ACCENT = '#1d4f91', INK = '#16181b';
 export const mat = {
-  teal: std('#12a5b0', .5), tealDark: std('#0b7f8a', .55), servo: std('#17191c', .38), steel: std('#dfe4e7', .32, .55),
-  dark: std('#2b3136', .6, .3), alu: std('#eceff0', .36, .45), white: std('#fbfaf6', .6), cream: std('#efe8d8', .8),
-  orange: std('#ff7a1f', .5), red: std('#e0322f', .45), blue: std('#1f62e0', .3, .45), navy: std('#1c3457', .5),
-  yellow: std('#ffc928', .55), rubber: std('#1b1c1e', .9), wood: std('#d9a566', .75), foam: std('#e8d77e', .95),
-  plaster: std('#b9b2a6', .95), lilac: std('#b9b8ee', .5), glass: std('#bfe6f2', .1, 0, { transparent: true, opacity: .38 }),
-  water: std('#2f9fe8', .15, 0, { transparent: true, opacity: .8 }), gold: std('#f0b429', .3, .8),
-  hot: new THREE.MeshBasicMaterial({ color: '#ff9a2e' }), stone: std('#ecd9b4', .85), roof: std('#5f7078', .6),
-  wireRed: std('#d8322c', .5), wireWhite: std('#f4f4f1', .5), wireBlack: std('#202124', .5)
+  shell: std('#cdd0d3', .4, .05), joint: std('#3a3e43', .45, .25), black: std('#1d1f22', .5, .2), steel: std('#c3c8cc', .28, .85), alu: std('#b9bec2', .38, .7),
+  accent: std(ACCENT, .45, .1), white: std('#f3f3f1', .7), bench: std('#4a4f55', .75, .1), grey: std('#9a9fa4', .7), pale: std('#cfd2d4', .8),
+  foam: std('#f6f5f0', .95), rubber: std('#24262a', .9), plaster: std('#8f9296', .95), glow: new THREE.MeshBasicMaterial({ color: '#4d8fe0' })
 };
 
 const add = (g, m, x, y, z, parent) => {
@@ -51,4 +47,8 @@ export const canvas = (w, h, draw) => {
   return { tex: t, ctx: x, redraw(f) { f(x, w, h); t.needsUpdate = true; } };
 };
 export const screen = (p, c, w, h, x, y, z) => { const o = add(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: c.tex }), x, y, z, p); o.castShadow = false; return o; };
-export const FONT = '"Sofia Sans Condensed", "Arial Narrow", sans-serif';
+export const line = (p, pts, color = ACCENT, opacity = 1) => {          // a thin drawn line; set() replaces its points
+  const g = new THREE.BufferGeometry(), o = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity }));
+  o.frustumCulled = false; o.set = q => { g.setAttribute('position', new THREE.Float32BufferAttribute(q.flat(), 3)); }; o.set(pts); p.add(o); return o;
+};
+export const FONT = '"CMU Serif", "Latin Modern Roman", Georgia, serif';

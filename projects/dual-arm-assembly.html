@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dual-arm assembly with RRT planning · Léo Pouilly</title>
+<meta name="description" content="Two arms find an engine and its cover with cameras, then pick up the cover and seat it on the engine. A planner in six joint dimensions carries it around obstacles.">
+<meta name="author" content="Léo Pouilly">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f3">
+<link rel="canonical" href="https://leopouilly.com/projects/dual-arm-assembly.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Dual-arm assembly with RRT planning">
+<meta property="og:description" content="Two arms find an engine and its cover with cameras, then pick up the cover and seat it on the engine. A planner in six joint dimensions carries it around obstacles.">
+<meta property="og:image" content="https://leopouilly.com/media/dual-bench.webp">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page">
+<header id="bar"><a href="../index.html#dual-arm-assembly" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
+<main class="paper">
+<header><h1 id="sheet-title" tabindex="-1">Dual-arm assembly with RRT planning</h1><p class="team">Louis Labesse, Leo Pouilly, Chaewon Baek, Paul Lee</p><p class="where">ME 206A / EECS C106A, UC Berkeley. Fall 2026.</p></header>
+  <div class="abstract"><p>Two arms find an engine and its cover with cameras, then pick up the cover and seat it on the engine. A planner in six joint dimensions carries it around obstacles.</p><p><b>My role.</b> Team project, results shared by the four of us.</p><p><b>Tools.</b> ROS 2, RRT-Connect, SAM 3, PyKDL, OpenCV.</p></div>
+  <table class="res"><tbody><tr><th scope="row">Smallest clearance, simulated carry</th><td>21.8 mm</td></tr><tr><th scope="row">Inverse kinematics seeds per goal</th><td>402</td></tr><tr><th scope="row">Checks before any motion</th><td>5</td></tr></tbody></table><p class="links"><a href="../PDF/Berkeley/Dual_arm_slides_excerpt.pdf" target="_blank" rel="noopener">Slides, selected pages (PDF)</a></p>
+  <article><h2>Task</h2><p>The cell has two arms with parallel grippers, a camera on each wrist and one overview camera. The engine can stand anywhere on the table, with no fixed teach point.</p><div class="media n2"><figure><img src="../media/dual-bench.webp" alt="The cover, the foam obstacle and the engine." width="700" height="300" loading="lazy"><figcaption>Figure 1. The cover, the foam obstacle and the engine.</figcaption></figure><figure><img src="../media/dual-sam.webp" alt="Finding the cover from a text prompt with SAM 3." width="760" height="469" loading="lazy"><figcaption>Figure 2. Finding the cover from a text prompt with SAM 3.</figcaption></figure></div></article><article><h2>Seeing</h2><p>The overview camera gives a rough position that aims the wrist camera. The outline and four holes of the cover are then matched to the edges of the engine.</p><p>One lesson was about measuring the ruler itself. Correcting the size of the calibration board from 0.093 to 0.094 m removed an error of 5 to 9 mm.</p><div class="media n1"><figure><img src="../media/dual-seat.webp" alt="From the picture of the cover to its seat on the engine." width="1400" height="535" loading="lazy"><figcaption>Figure 3. From the picture of the cover to its seat on the engine.</figcaption></figure></div></article><article><h2>Planning</h2><p>The goal is solved from 402 inverse kinematics seeds, keeping the collision-free solution closest to the start. If the straight path is blocked, RRT-Connect searches the six joints of the arm. A greedy shortcut then reduces the path, in our example from 24 points to 4.</p><p>In simulation the arm carried the cover around the foam with a smallest clearance of 21.8 mm. The same carry on the real cell is the next step.</p><div class="media n1"><figure><img src="../media/dual-rviz.webp" alt="The planned carry in RViz. The path is the yellow line." width="940" height="690" loading="lazy"><figcaption>Figure 4. The planned carry in RViz. The path is the yellow line.</figcaption></figure></div></article><article><h2>Five checks before moving</h2><ul><li>The plan file is unchanged since it was reviewed</li><li>The plan is not from simulation and is under 30 minutes old</li><li>The robot is at the start position</li><li>Separate code confirms the path is free on the live joints</li><li>The operator confirms, with a hand on the emergency stop</li></ul></article><article><h2>Placing</h2><p>Placement errors repeat from run to run, so they can be measured and cancelled. On the seat, the error went from 9.0 mm before correction to 2.2 mm after. With both arms working in parallel it was 5.0 mm, enough to leave the cover on the rim.</p><div class="media n1"><figure><img src="../media/dual-error.webp" alt="Distance between the placed cover and its seat." width="1400" height="709" loading="lazy"><figcaption>Figure 5. Distance between the placed cover and its seat.</figcaption></figure></div></article>
+  <footer><p>Next: <a href="../projects/robot-chain.html" data-open="robot-chain">Implicit communication along a robot chain</a></p></footer>
+</main>
+</body>
+</html>

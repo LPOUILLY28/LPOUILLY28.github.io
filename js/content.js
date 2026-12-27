@@ -1,27 +1,105 @@
 // All of the site's words live here. Edit this file to change a project.
-// A block in `details` can hold: h (heading), p (paragraphs), list (points), media (names in /media), wide.
+// A project with `stop: true` has its own stop on the rail. The others are listed under "Earlier work".
+// A block in `details` can hold: h (heading), p (paragraphs), list (points), media (names in /media, caption, 'video').
 
 const PDF = 'PDF/';
 
 export const projects = [
 {
-  id: 'les-companions', group: 'Robotics', title: 'Teaching a robot to plaster walls',
+  id: 'visual-inertial-odometry', group: 'Berkeley', stop: true, title: 'Visual-inertial odometry under a compute budget',
+  org: 'EECS 216, UC Berkeley', when: 'Fall 2026', team: 'Leo Pouilly, Taerang Lee, Yisha Tang', role: 'the C++ MSCKF filter that fuses camera and IMU',
+  lead: 'A drone has to know where it is from one small camera and an inertial sensor, with a fixed amount of computing per frame. Our filter stays under 10 million instructions on its most expensive frame.',
+  facts: [['Mean position error, 37 hidden flights', '0.569 m'], ['Peak cost per frame, WebAssembly', '8.7 M instr.'], ['Filter state', '450 to 130']],
+  tools: 'C++, WebAssembly SIMD, MSCKF, KLT tracking',
+  scene: 'A quadrotor and the landmarks it tracks. The blue line is its path.',
+  cover: 'vio-frontier',
+  details: [
+    { h: 'Problem', p: ['The benchmark gives 320 × 240 images at 20 Hz and inertial readings at 200 Hz, and asks for the drone’s position in metres, with no correction of scale afterwards. It scores both the error and the cost of the single most expensive frame. We set ourselves a target of 10 million WebAssembly instructions for that frame.'] },
+    { h: 'Method', p: ['The filter estimates velocity and the distance to 64 persistent landmarks together. In the first version each landmark took six parameters, which made up 384 of the 450 error states. Anchoring each landmark to a past camera pose and estimating only its inverse range brought the state down to 130.', 'Several expensive updates could still fall on the same frame, so we spread them over a six-frame cycle.'],
+      media: [['vio-schedule', 'Left, the reduced landmark representation. Right, measured cost of each slot in the six-frame schedule.']] },
+    { h: 'Results', p: ['On the 37 hidden flights the final filter reached a mean unaligned error of 0.569 m at 8.7 million instructions. The six-parameter version, with the same schedule, reached 0.560 m but needed 29.5 million.', 'A filter without persistent landmarks was at 1.77 m, and the direction tracker we had before it at 4.20 m.'],
+      media: [['vio-frontier', 'Error against peak cost on the hidden benchmark, both on log scales.'], ['vio-fuel', 'Cost of every frame of one flight, before and after the state reduction.']] },
+    { h: 'Making it robust', p: ['In a separate experiment on an earlier six-parameter filter, we tested a guard that restarts the filter softly when it diverges. Over 315 perturbed trials on real flights, mean error fell from 2.466 to 0.659 m. The whole gain came from four severe failures on one recording, and the final filter does not use this guard.'] },
+    { h: 'A second submission', p: ['Our best leaderboard score, 0.553 m at 3.6 million instructions, came from a separate team submission adapted from the code of another class team, Bayesed Bots. We changed its schedule, its handling of poorly triangulated features and its outlier checks.'] },
+    { h: 'Earlier lab: rejecting bad tracks', p: ['In an earlier lab of the same course I wrote the three-point RANSAC that estimates camera velocity from tracked features. Compared with least squares on the same tracks, it cut the error on the x component of velocity by 47% on one dataset and 42% on another. Only about 1% of the tracks are rejected on average.'],
+      media: [['vio-ransac', 'Least squares in orange, RANSAC in green, motion capture in black.']] } ],
+  links: [['Report (PDF)', PDF + 'Berkeley/VIO_report.pdf'], ['Stage 1 slides (PDF)', PDF + 'Berkeley/VIO_stage1_slides.pdf']]
+},
+{
+  id: 'dual-arm-assembly', group: 'Berkeley', stop: true, title: 'Dual-arm assembly with RRT planning',
+  org: 'ME 206A / EECS C106A, UC Berkeley', when: 'Fall 2026', team: 'Louis Labesse, Leo Pouilly, Chaewon Baek, Paul Lee', role: 'team project, results shared by the four of us',
+  lead: 'Two arms find an engine and its cover with cameras, then pick up the cover and seat it on the engine. A planner in six joint dimensions carries it around obstacles.',
+  facts: [['Smallest clearance, simulated carry', '21.8 mm'], ['Inverse kinematics seeds per goal', '402'], ['Checks before any motion', '5']],
+  tools: 'ROS 2, RRT-Connect, SAM 3, PyKDL, OpenCV',
+  scene: 'The cover travels over a foam block to the engine. Illustration, not the real cell.',
+  cover: 'dual-bench',
+  details: [
+    { h: 'Task', p: ['The cell has two arms with parallel grippers, a camera on each wrist and one overview camera. The engine can stand anywhere on the table, with no fixed teach point.'],
+      media: [['dual-bench', 'The cover, the foam obstacle and the engine.'], ['dual-sam', 'Finding the cover from a text prompt with SAM 3.']] },
+    { h: 'Seeing', p: ['The overview camera gives a rough position that aims the wrist camera. The outline and four holes of the cover are then matched to the edges of the engine.', 'One lesson was about measuring the ruler itself. Correcting the size of the calibration board from 0.093 to 0.094 m removed an error of 5 to 9 mm.'],
+      media: [['dual-seat', 'From the picture of the cover to its seat on the engine.']] },
+    { h: 'Planning', p: ['The goal is solved from 402 inverse kinematics seeds, keeping the collision-free solution closest to the start. If the straight path is blocked, RRT-Connect searches the six joints of the arm. A greedy shortcut then reduces the path, in our example from 24 points to 4.', 'In simulation the arm carried the cover around the foam with a smallest clearance of 21.8 mm. The same carry on the real cell is the next step.'],
+      media: [['dual-rviz', 'The planned carry in RViz. The path is the yellow line.']] },
+    { h: 'Five checks before moving', list: ['The plan file is unchanged since it was reviewed', 'The plan is not from simulation and is under 30 minutes old', 'The robot is at the start position', 'Separate code confirms the path is free on the live joints', 'The operator confirms, with a hand on the emergency stop'] },
+    { h: 'Placing', p: ['Placement errors repeat from run to run, so they can be measured and cancelled. On the seat, the error went from 9.0 mm before correction to 2.2 mm after. With both arms working in parallel it was 5.0 mm, enough to leave the cover on the rim.'],
+      media: [['dual-error', 'Distance between the placed cover and its seat.']] } ],
+  links: [['Slides, selected pages (PDF)', PDF + 'Berkeley/Dual_arm_slides_excerpt.pdf']]
+},
+{
+  id: 'robot-chain', group: 'Berkeley', stop: true, title: 'Implicit communication along a robot chain',
+  org: 'ME C231A / EE C220B, UC Berkeley', when: 'Fall 2026', team: 'Kenneth Chung, Clement Dumeril, Hamza Lawai, Leo Pouilly, Tyler Swanson', role: '[My role: TO CONFIRM]',
+  lead: 'Three robots carry two linked rods and never exchange a message. The leader reads its followers’ forces from the motion of the rods, and from them deduces obstacles it cannot see.',
+  facts: [['Goal reached past a hidden post, our scheme', '12 of 12'], ['With the original scheme', '9 of 12'], ['Without inference', '6 of 12']],
+  tools: 'Model predictive control, CasADi, IPOPT, Python',
+  scene: 'The leader is blue. The followers copy part of its force and avoid the posts.',
+  cover: 'chain-post',
+  details: [
+    { h: 'Idea', p: ['Earlier work showed that two robots carrying a rod can avoid obstacles without a radio. The follower copies part of the leader’s force, and the gap between the force the leader expects and the one it infers reveals an obstacle near the follower. We extended this to a chain of three robots.'],
+      media: [['chain-model', 'The chain. The leader p₁ applies F₁, the followers react.']] },
+    { h: 'Why the original scheme breaks', p: ['With two followers acting at the same time, the leader cannot separate their forces. The team proved that the original scheme is singular in every configuration, and that giving each robot its own time slot removes the problem.'] },
+    { h: 'Results', p: ['We hid a post from the leader at 12 positions. The chain reached its goal 6 times without inference, 9 times with the original scheme and 12 times with one slot per robot. It also got through half-turn corridors that a rigid rod of the same length cannot pass.', 'When the leader can see the obstacles in time, communication makes no difference.'],
+      media: [['chain-post', 'One hidden post, three schemes. Orange crosses are obstacles the leader decodes.'], ['chain-runs', 'Runs from dark to light, with the leader in red.']] },
+    { h: 'A faster and safer controller', p: ['On the two-robot baseline, rewriting the solver with CasADi and IPOPT brought the median solve from 0.41 to 0.14 s. A faster solver was not enough, since the rod still collided until we limited its speed to 2 m/s. With that limit, the goal was reached on 6 of 6 layouts.'],
+      media: [['chain-solve', 'Batch and sparse forms of the same problem as the horizon grows.']] },
+    { h: 'Limits', p: ['Everything here is in simulation, with a known model and exact measurements. For the chain, the median solve takes 0.71 s for a step of 30 ms, so the controller does not run in real time.'] } ],
+  links: [['Paper (PDF)', PDF + 'Berkeley/Robot_chain_paper.pdf'], ['Solver notes (PDF)', PDF + 'Berkeley/MPC_solver_notes.pdf'], ['Video', 'https://youtu.be/XI6Nrh7WoB8']]
+},
+{
+  id: 'capstone-dsrl', group: 'Berkeley', stop: true, title: 'Reinforcement learning for robot manipulation',
+  org: 'MA 296 capstone, ICON Lab, UC Berkeley', when: 'Fall 2026', team: 'capstone team 112', role: 'the simulated study shown here, from training to evaluation',
+  lead: 'A robot policy trained by imitation fails when the scene changes. I kept that policy frozen and trained a second one, with DSRL, to choose the noise it starts from.',
+  facts: [['Success on 200 held-out scenes', '68% to 94%'], ['Success across distances, 12 to 42 cm', '49% to 86%'], ['Reinforcement learning time, laptop GPU', '47 min']],
+  tools: 'Diffusion policy, DSRL, MuJoCo, xArm7 model',
+  scene: 'Pick and place from a new distance each time, the test used in the study.',
+  cover: 'dsrl-distance',
+  details: [
+    { h: 'Setup', p: ['A simulated xArm7 picks up a cube and places it on a pad. The base diffusion policy learns by copying 100 scripted demonstrations. DSRL, a published method by Wagenmaker and co-authors, then steers the frozen policy by learning which starting noise to give it.', 'The policy reads positions, not images. Training took 3 minutes for the base and 47 minutes for DSRL on a laptop.'] },
+    { h: 'Results', p: ['On 200 held-out scenes drawn from the training distribution, success rose from 68% to 94%. On a sweep of distances from 12 to 42 cm, it rose from 49% to 86%.', 'A control matters here. Always starting the base policy from zero noise already gives 89% and 68%. Near typical distances it does as well as DSRL, whose own contribution is at unusual ones. At 12 and 39 cm DSRL succeeds 90% and 75% of the time, against 25% and 5% for the base policy.'],
+      media: [['dsrl-distance', 'Success at each distance, 20 scenes per point.'], ['dsrl-gain', 'What DSRL adds over each version of the base policy.'], ['dsrl-test', 'The 200 test scenes, and success by distance.']] },
+    { h: 'Limits', p: ['Training was unstable. Success fell to 20% at epoch 35 before recovering. The study uses one training seed and stays in simulation.'],
+      media: [['dsrl-training', 'Success on 30 held-out scenes during training.']] } ],
+  links: [['Report, my sections (PDF)', PDF + 'Berkeley/DSRL_report_excerpt.pdf']]
+},
+{
+  id: 'les-companions', group: 'Robotics', stop: true, title: 'A plastering end-effector for construction robots',
   org: 'Les Companions, robotics R&D internship', when: 'June to August 2025, Marcq-en-Barœul',
   lead: 'Les Companions builds robots that automate construction work. I took an untested plastering end-effector, debugged it, redesigned the parts that wore out, and got it running in a UR5 robot cell.',
-  facts: [['UR5', 'robot cell the prototype now runs in'], ['3 months', 'from untested prototype to full operation']],
+  facts: [['Robot cell', 'UR5'], ['From untested prototype to full operation', '3 months']],
+  scene: 'Illustration only. The real process is under a non-disclosure agreement.',
   cover: 'lc-machine',
   details: [
     { h: 'What I was asked to do', p: ['My mission was to debug, refine and validate an untested prototype so that it could operate inside a robotic cell. That meant iterative testing, CAD redesign for durability, and measurement protocols to find the ranges in which the system works best.'],
       media: [['lc-machine', 'Robotic automation system'], ['lc-parts', 'Prototype development and iteration']] },
     { h: 'What I contributed', list: ['Tested and optimised a robotic plastering end-effector', 'Redesigned components in CAD for durability and tighter technical specifications', 'Set up measurement protocols that define the operating ranges', 'Integrated the prototype into a robotic cell built around a UR5'] },
     { h: 'What I took from it', p: ['Working in a startup taught me to adapt quickly, to communicate with people from other disciplines, and to feed a company’s R&D roadmap. It also confirmed that robotics and automation are what I want to do.'] },
-    { h: 'Confidentiality', p: ['This work is covered by a non-disclosure agreement. Technical specifications, methods and results are not shown here, and the wall in the 3D scene is only an illustration.'] } ]
+    { h: 'Confidentiality', p: ['This work is covered by a non-disclosure agreement. Technical specifications, methods and results are not shown here.'] } ]
 },
 {
-  id: 'so-101', group: 'Robotics', title: 'A robot arm that learns by watching',
+  id: 'so-101', group: 'Robotics', stop: true, title: 'Leader and follower arms for imitation learning',
   org: 'SO-101 leader and follower arms', when: 'Since September 2025', drive: true,
   lead: 'I built this pair for imitation learning. You move the leader, the follower copies it, and every joint is recorded as training data for a neural network.',
-  facts: [['6 axes', 'assembled, wired and calibrated'], ['2 arms', 'one to lead, one to follow']],
+  facts: [['Arms assembled, wired and calibrated', '2'], ['Axes per arm', '6']],
+  scene: 'The arm on the pedestal leads and the arm on the rail copies it.',
   cover: 'lr-arm',
   details: [
     { h: 'Why two arms', p: ['The SO-101 is a low-cost, open-source arm made for AI research. A person moves the leader by hand, the follower reproduces the movement, and the recordings become training data. The robot then learns the task from those examples.'],
@@ -31,10 +109,11 @@ export const projects = [
     { h: 'What I am working on now', p: ['I am using the LeRobot framework to train manipulation policies with imitation and reinforcement learning, and validating control, sensor feedback and motion planning step by step.'] } ]
 },
 {
-  id: 'hackathon', group: 'Robotics', title: 'We trained a robot to play tic-tac-toe',
+  id: 'hackathon', group: 'Robotics', stop: true, title: 'A robot that plays tic-tac-toe',
   org: 'AMD Robotics Hackathon, Station F, Paris', when: '2025',
-  lead: 'AMD and Hugging Face hosted it. Our robot sees the board, decides with a vision-language model, and moves with a policy learned by imitation. Pick a square and play against this one.',
-  facts: [['Team of 4', 'from dataset to playing robot'], ['See, decide, act', 'one complete robotics pipeline']],
+  lead: 'AMD and Hugging Face hosted it. Our robot sees the board, decides with a vision-language model, and moves with a policy learned by imitation.',
+  facts: [['Team', '4 people'], ['Pipeline', 'see, decide, act']],
+  scene: 'You play crosses, the arm places rings.',
   cover: 'lr-setup', game: true,
   details: [
     { h: 'The robot', p: ['We built a complete pipeline with LeRobot. Vision reads the board, a vision-language model chooses the move, and a policy trained by imitation learning carries it out.'],
@@ -44,10 +123,11 @@ export const projects = [
     { h: 'Thank you', p: ['To AMD and Hugging Face, to Steven Palma and Guruprasad MP, and to my teammates Eric Huang, Victor Gomez and Ammar Moise.'] } ]
 },
 {
-  id: 'formula-student', group: 'Vehicles', title: 'A single-seater built from scratch',
+  id: 'formula-student', group: 'Vehicles', stop: true, title: 'Formula Student single-seater',
   org: 'Formula Student, Arts et Métiers Racing Team', when: 'Since September 2024',
   lead: 'Our team of 20 is building the AM-01 to compete at Silverstone. I lead the powertrain, designed the whole pedal box, and found partners who make parts for free.',
-  facts: [['€15,000', 'saved through partnerships I secured'], ['5%', 'pedal box weight within this margin of the CAD']],
+  facts: [['Saved through partnerships I secured', '€15,000'], ['Pedal box weight, against CAD', 'within 5%']],
+  scene: 'A tubular frame like the one we designed, simplified.',
   cover: 'fsam-render',
   details: [
     { h: 'Powertrain and vehicle integration', p: ['As Powertrain Lead I oversee the integration of the whole system, from engine management to transmission. I also worked with the chassis and ergonomics department, where careful CAD management keeps the powertrain, suspension and driver cell inside one tubular frame.'],
@@ -66,10 +146,10 @@ export const projects = [
   links: [['FSAM brochure (PDF)', PDF + 'Plaquette%20FSAM.pdf']]
 },
 {
-  id: 'sherco', group: 'Vehicles', title: 'My 50cc Sherco, rebuilt as a 70cc racer',
+  id: 'sherco', group: 'Vehicles', title: 'Rebuilding a 50cc Sherco as a 70cc',
   org: 'Personal project, Sherco SM-R', when: 'June 2020 to June 2022',
-  lead: 'The machine that started it all. I replaced the engine’s internals, retuned ignition and intake, and fitted an inverted fork and blue anodised wheels.',
-  facts: [['4 to 20 hp', 'five times the original power'], ['70cc', 'Bidalot RF-WR kit in place of the stock 50cc']],
+  lead: 'I replaced the engine’s internals, retuned ignition and intake, and fitted an inverted fork and blue anodised wheels.',
+  facts: [['Power, before and after', '4 to 20 hp'], ['Displacement, Bidalot RF-WR kit', '50 to 70cc']],
   cover: 'moto-side',
   details: [
     { h: 'Engine', p: ['The standard AM6 Euro 4 engine had to survive high revs, so I fitted a 70cc cylinder kit with a reinforced crankshaft and redesigned intake and exhaust around it.'],
@@ -81,10 +161,10 @@ export const projects = [
     { h: 'Tuning', p: ['Assembly was only half the work. Getting the carburettor jetting and ignition timing right is where I learned to troubleshoot.'] } ]
 },
 {
-  id: 'foundry', group: 'Workshop', title: 'Pouring aluminium at 720°C',
+  id: 'foundry', group: 'Workshop', title: 'Gravity die casting of an aluminium part',
   org: 'Art foundry, gravity die casting', when: 'Arts et Métiers', dark: true,
   lead: 'I cast an aluminium ashtray in a permanent metal mould, from coating and preheating the mould to the pour, the cut and the polish.',
-  facts: [['720°C', 'pouring temperature of the Al-Si alloy'], ['300 to 350°C', 'mould preheat, checked by thermocouple']],
+  facts: [['Pouring temperature of the Al-Si alloy', '720°C'], ['Mould preheat, checked by thermocouple', '300 to 350°C']],
   cover: 'foundry-final',
   details: [
     { h: 'Preparing the mould', p: ['A good casting is decided before any metal is poured. Each zone of the mould gets the coating it needs, then the mould is preheated to about 300 to 350°C to avoid thermal shock and misruns.'],
@@ -96,10 +176,10 @@ export const projects = [
       media: [['foundry-raw', 'Straight out of the mould'], ['foundry-final', 'The finished ashtray'], ['foundry-side', 'Side view'], ['foundry-top', 'Top view']] } ]
 },
 {
-  id: 'shoulder-implant', group: 'Workshop', title: 'A shoulder implant, tested twice',
+  id: 'shoulder-implant', group: 'Workshop', title: 'Shoulder implant, test and simulation',
   org: 'REPCE, biomechanics and materials science', when: 'Arts et Métiers',
   lead: 'I moulded a glenoid implant, loaded it to 150 N in the lab, then rebuilt the test in Abaqus. The simulation and the machine agree.',
-  facts: [['0.228 mm', 'measured displacement at 150 N'], ['0.2281 mm', 'displacement predicted by the model']],
+  facts: [['Measured displacement at 150 N', '0.228 mm'], ['Displacement predicted by the model', '0.2281 mm']],
   cover: 'sh-press',
   details: [
     { h: 'Making the implant', p: ['We studied the anatomy of the glenohumeral joint to set the geometry, and chose a keeled glenoid design. I moulded it in Zortrax Resin Basic, a photopolymer with a Young’s modulus of about 2.2 GPa, poured into a silicone mould and cured.'],
@@ -114,7 +194,7 @@ export const projects = [
   id: 'glider-wing', group: 'Workshop', title: 'Sizing a 22‑metre glider wing',
   org: 'Aerodynamics and structures project', when: 'Arts et Métiers',
   lead: 'From choosing the airfoil to sizing the spar, for a 500 kg glider flying at 80 km/h. I used analytical models, CFD in Siemens CCM+ and FEA in Abaqus.',
-  facts: [['115', 'best lift-to-drag ratio of the Clark Y, against 70 for the RAF 27'], ['7075-T6', 'aluminium for the rectangular spar']],
+  facts: [['Best lift-to-drag ratio of the Clark Y, against 70 for the RAF 27', '115'], ['Aluminium for the rectangular spar', '7075-T6']],
   cover: 'wing-glider',
   details: [
     { h: 'Choosing the airfoil', p: ['We compared the RAF 27 and the Clark Y at a Reynolds number of 1.78 × 10⁶. The Clark Y won, with a maximum lift-to-drag ratio of 115 against 70 and a stall angle of 14.7°.'],
@@ -126,10 +206,10 @@ export const projects = [
   links: [['Preliminary report (PDF)', PDF + 'PJT%20Aile/CR_PJT_Aile_ANGLAIS.pdf'], ['CFD and mesh report (PDF)', PDF + 'PJT%20Aile/Compte%20rendu%20PJT%20maillage%20(Siemens%20CCM).pdf'], ['Structural report (PDF)', PDF + 'PJT%20Aile/CR_PJT_AILE_D_AVION_GROLET_ANGLAIS.pdf']]
 },
 {
-  id: 'image-classification', group: 'Data', title: 'Teaching a network to read',
+  id: 'image-classification', group: 'Data', title: 'Image classification with a CNN',
   org: 'Supervised image classification with CNNs', when: 'September 2024 to January 2025',
-  lead: 'We trained a convolutional network on 70,000 handwritten digits, then reused what it learned to recognise clothes. The digits on this belt are ones it got wrong.',
-  facts: [['98%', 'accuracy on MNIST digits'], ['89.8%', 'on Fashion MNIST, with three models voting']],
+  lead: 'We trained a convolutional network on 70,000 handwritten digits, then reused what it learned to recognise clothes.',
+  facts: [['Accuracy on MNIST digits', '98%'], ['On Fashion MNIST, with three models voting', '89.8%']],
   cover: 'ai-mnist',
   details: [
     { h: 'Reading digits', p: ['The network alternates convolution layers, which extract features, with pooling layers, and ends in dense layers that classify. On MNIST it reached 98% accuracy.'],
@@ -141,10 +221,10 @@ export const projects = [
   links: [['Project report (PDF)', PDF + 'PJT%20IA%201A%20ANGLAIS.pdf']]
 },
 {
-  id: 'arbitrage', group: 'Data', title: 'Can you bet and never lose?',
+  id: 'arbitrage', group: 'Data', title: 'Arbitrage in tennis betting odds',
   org: 'TIPE research project on sports betting arbitrage', when: 'November 2022 to June 2024',
   lead: 'When bookmakers disagree enough, backing both players locks in a profit. I scraped the odds of over 1,100 tennis matches to see how often that happens.',
-  facts: [['5.43%', 'average margin kept by bookmakers'], ['1,100+', 'matches scraped and analysed']],
+  facts: [['Average margin kept by bookmakers', '5.43%'], ['Matches scraped and analysed', '1,100+']],
   cover: 'arb-mean',
   details: [
     { h: 'The condition', p: ['Take the best odds O₁ and O₂ offered on each player. If 1/O₁ + 1/O₂ is less than 1, splitting the stake in inverse proportion to the odds guarantees a profit whoever wins.'],
@@ -156,10 +236,10 @@ export const projects = [
   links: [['Full presentation (PDF)', PDF + 'TIPE_2024_ANGLAIS.pdf'], ['Methodology, MCOT (PDF)', PDF + 'MCOT_Leo.pdf']]
 },
 {
-  id: 'neaumade', group: 'Ventures', title: 'Drinking water made from air',
+  id: 'neaumade', group: 'Ventures', title: 'NeauMade, drinking water from air',
   org: 'NeauMade, Les Entrep’ competition', when: 'October 2024 to April 2025',
   lead: 'I co-founded NeauMade in a team of three and led the engineering of an atmospheric water generator for homes in Sub-Saharan Africa, with a solar option for off-grid areas.',
-  facts: [['20 litres', 'of clean water a day'], ['Top 5', 'finalist in the regional competition']],
+  facts: [['Clean water per day', '20 litres'], ['Regional competition', 'Top 5 finalist']],
   cover: 'awg',
   details: [
     { h: 'The idea', p: ['About 408 million people in Sub-Saharan Africa lack drinking water. NeauMade takes moisture from the air, which works well in the 80% humidity of the Congo, and turns it into drinking water without any existing infrastructure. It is aimed at rural households and NGOs in the DRC.'],
@@ -172,10 +252,10 @@ export const projects = [
   links: [['Business plan (PDF)', PDF + "Entrep's/Business%20plan%20NeauMade%20ANGLAIS.pdf"], ['Pitch deck in French (PDF)', PDF + "Entrep's/PROJET%20NeauMade.pdf"]]
 },
 {
-  id: 'amje', group: 'Ventures', title: 'Selling engineering to real companies',
+  id: 'amje', group: 'Ventures', title: 'AMJE Lille, student engineering consultancy',
   org: 'AMJE Lille, student-run consultancy', when: 'Since June 2025',
   lead: 'AMJE is the Junior-Enterprise of Arts et Métiers. As a business manager I find clients, scope their projects and coordinate the students who deliver them.',
-  facts: [['€30,000', 'revenue last year'], ['+33%', 'growth projected this year']],
+  facts: [['Revenue last year', '€30,000'], ['Growth projected this year', '+33%']],
   cover: 'amje-actico',
   details: [
     { h: 'What AMJE does', p: ['AMJE sells engineering and business studies to companies, and students carry them out. It runs as a real business, with clients, contracts and deadlines.'],
@@ -186,4 +266,4 @@ export const projects = [
   links: [['AMJE Lille website', 'https://amje-lille.fr/'], ['Brochure (PDF)', PDF + '2025%20-%20Plaquette%20AMJE%20Lille%202.pdf']]
 }];
 
-export const GROUPS = ['Robotics', 'Vehicles', 'Workshop', 'Data', 'Ventures'];
+export const GROUPS = [['Berkeley', 'Robotics at Berkeley'], ['Robotics', 'Robotics before Berkeley'], ['Vehicles', 'Vehicles'], ['Workshop', 'Making and testing'], ['Data', 'Data'], ['Ventures', 'Ventures']];

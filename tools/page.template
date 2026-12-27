@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Léo Pouilly, robotics and mechanical engineering</title>
+<meta name="description" content="Léo Pouilly is a robotics and mechanical engineer at UC Berkeley and Arts et Métiers. Projects in visual-inertial odometry, dual-arm planning, model predictive control and reinforcement learning for manipulation.">
+<meta name="author" content="Léo Pouilly">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f3">
+<link rel="canonical" href="https://leopouilly.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://leopouilly.com/">
+<meta property="og:title" content="Léo Pouilly, robotics and mechanical engineering">
+<meta property="og:description" content="Robotics projects at UC Berkeley and Arts et Métiers, along the rail of a robot arm.">
+<meta property="og:image" content="https://leopouilly.com/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2316181b'/%3E%3Cpath d='M8 26V14l9-6 6 7' fill='none' stroke='%23f5f5f3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 27h24' stroke='%234d8fe0' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cmu-serif-500-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","rounded-box":"./vendor/RoundedBoxGeometry.js"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Léo Pouilly","alternateName":"Leo Pouilly","url":"https://leopouilly.com/","image":"https://leopouilly.com/media/portrait.webp","jobTitle":"Robotics and mechanical engineering student","affiliation":{"@type":"CollegeOrUniversity","name":"University of California, Berkeley"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Arts et Métiers ParisTech"},"knowsAbout":["Robotics","Visual-inertial odometry","Motion planning","Model predictive control","Reinforcement learning"],"sameAs":["https://www.linkedin.com/in/leo-pouilly","https://github.com/LPOUILLY28"]}</script>
+</head>
+<body>
+<a class="skip" href="#visual-inertial-odometry">Skip to projects</a>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="scrim" aria-hidden="true"></div>
+
+<header id="bar">
+  <a href="#home" class="name">Léo Pouilly</a>
+  <nav aria-label="Main">
+    <button type="button" data-index>Projects</button>
+    <a href="#education">Education</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="stop" id="home"><div class="words">
+    <h1>Léo Pouilly</h1>
+    <p class="big">I work on robots, from the filter that tells a drone where it is to the planner that moves an arm.</p>
+    <p>I study robotics in the Mechanical Engineering department at UC Berkeley, after Arts et Métiers ParisTech in France. This semester I worked on state estimation, motion planning, predictive control and reinforcement learning.</p>
+    <p class="acts"><a class="open" href="#visual-inertial-odometry">Follow the rail</a><a class="plain" href="PDF/CV%20Parcours%20US.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
+  </div></section>
+
+<!--stops-->
+
+  <section class="stop" id="earlier-work"><div class="words wide">
+    <h2>Earlier work</h2>
+    <p>Machines, materials, data and two ventures, mostly at Arts et Métiers.</p>
+    <ul class="rows">
+<!--rows-->
+    </ul>
+  </div></section>
+
+  <section class="stop" id="education"><div class="words">
+    <h2>Education</h2>
+    <dl class="path">
+      <div><dt>University of California, Berkeley</dt><dd>Mechanical Engineering, Fall 2026. Visual-inertial estimation, robotic manipulation, model predictive control, and the MA 296 capstone.</dd></div>
+      <div><dt>Arts et Métiers ParisTech, Lille and Paris</dt><dd>Combined BS and MS in engineering, 2024 to 2027. GPA 3.86/4.00.</dd></div>
+      <div><dt>Lycée Hoche, Versailles</dt><dd>Preparatory classes in mathematics and physics, 2022 to 2024. GPA 4.00/4.00.</dd></div>
+      <div><dt>Tools</dt><dd>Python, C++, Matlab, SQL, JavaScript. Catia, 3DX, Onshape, Abaqus, Star-CCM+. 3D printing, CNC machining, welding, foundry.</dd></div>
+      <div><dt>Languages</dt><dd>French (native), English (TOEFL iBT 93/120), Spanish and German (B1).</dd></div>
+    </dl>
+  </div></section>
+
+  <section class="stop" id="contact"><div class="words">
+    <h2>Contact</h2>
+    <p class="big">I am always happy to talk about robots.</p>
+    <ul class="reach">
+      <li><span>Email</span><a href="mailto:leo.pouilly@berkeley.edu">leo.pouilly@berkeley.edu</a></li>
+      <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/leo-pouilly" target="_blank" rel="noopener">linkedin.com/in/leo-pouilly</a></li>
+      <li><span>GitHub</span><a href="https://github.com/LPOUILLY28" target="_blank" rel="noopener">github.com/LPOUILLY28</a></li>
+    </ul>
+    <p class="fine"><a href="#home">Back to the start of the rail</a></p>
+  </div></section>
+</main>
+
+<nav id="line" aria-label="Stops on the rail"></nav>
+
+<dialog id="index" aria-labelledby="index-title"><div class="top"><h2 id="index-title">Projects</h2><button type="button" data-close>Close</button></div><div id="list"></div></dialog>
+<dialog id="sheet" aria-labelledby="sheet-title"><div class="top"><button type="button" data-close>Back to the rail</button></div><div id="sheet-body" class="paper"></div></dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

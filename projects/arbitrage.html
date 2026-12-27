@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arbitrage in tennis betting odds · Léo Pouilly</title>
+<meta name="description" content="When bookmakers disagree enough, backing both players locks in a profit. I scraped the odds of over 1,100 tennis matches to see how often that happens.">
+<meta name="author" content="Léo Pouilly">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f3">
+<link rel="canonical" href="https://leopouilly.com/projects/arbitrage.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Arbitrage in tennis betting odds">
+<meta property="og:description" content="When bookmakers disagree enough, backing both players locks in a profit. I scraped the odds of over 1,100 tennis matches to see how often that happens.">
+<meta property="og:image" content="https://leopouilly.com/media/arb-mean.webp">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page">
+<header id="bar"><a href="../index.html#earlier-work" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
+<main class="paper">
+<header><h1 id="sheet-title" tabindex="-1">Arbitrage in tennis betting odds</h1><p class="where">TIPE research project on sports betting arbitrage. November 2022 to June 2024.</p></header>
+  <div class="abstract"><p>When bookmakers disagree enough, backing both players locks in a profit. I scraped the odds of over 1,100 tennis matches to see how often that happens.</p></div>
+  <table class="res"><tbody><tr><th scope="row">Average margin kept by bookmakers</th><td>5.43%</td></tr><tr><th scope="row">Matches scraped and analysed</th><td>1,100+</td></tr></tbody></table><p class="links"><a href="../PDF/TIPE_2024_ANGLAIS.pdf" target="_blank" rel="noopener">Full presentation (PDF)</a><a href="../PDF/MCOT_Leo.pdf" target="_blank" rel="noopener">Methodology, MCOT (PDF)</a></p>
+  <article><h2>The condition</h2><p>Take the best odds O₁ and O₂ offered on each player. If 1/O₁ + 1/O₂ is less than 1, splitting the stake in inverse proportion to the odds guarantees a profit whoever wins.</p><div class="media n2"><figure><img src="../media/arb-gain.webp" alt="Same gain whichever player wins" width="547" height="358" loading="lazy"><figcaption>Figure 1. Same gain whichever player wins</figcaption></figure><figure><img src="../media/arb-mean.webp" alt="Average bookmaker margin per match" width="703" height="491" loading="lazy"><figcaption>Figure 2. Average bookmaker margin per match</figcaption></figure></div></article><article><h2>Collecting the odds</h2><p>I built a Python pipeline that collects odds from OddsPortal and ATP Tour.</p><ul><li>Selenium drives the browser and handles dynamic pages</li><li>BeautifulSoup extracts the odds</li><li>JSON files store and filter the results</li></ul></article><article><h2>What the data says</h2><p>The average margin was 5.43%, so the market is generally efficient and weighted against the bettor. On the best odds the margin fell to around 0.0044 and was sometimes negative, which opens a theoretical window.</p><p>I also modelled a bettor’s bankroll as a random walk, with martingale theory and Doob’s optional stopping theorem. In practice, frozen accounts and betting limits make the strategy hard to scale.</p><div class="media n1"><figure><img src="../media/arb-min.webp" alt="Minimum margin per match" width="773" height="478" loading="lazy"><figcaption>Figure 3. Minimum margin per match</figcaption></figure></div></article>
+  <footer><p>Next: <a href="../projects/neaumade.html" data-open="neaumade">NeauMade, drinking water from air</a></p></footer>
+</main>
+</body>
+</html>
