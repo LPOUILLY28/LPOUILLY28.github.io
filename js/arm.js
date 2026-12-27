@@ -42,11 +42,11 @@ export function makeArm() {
     const s = Math.atan2(wy, wx) + A, e = B - Math.PI;
     return { yaw: Math.atan2(-z, x), a: s, b: e, c: phi - s - e };
   };
-  const follow = (t, k) => {
+  const follow = (t, k, kg = k) => {
     const s = solve(...t.p, t.phi ?? 0);
     let dy = s.yaw - q.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     q.yaw += dy * k; for (const n of 'abc') q[n] += (s[n] - q[n]) * k;
-    q.roll += ((t.roll ?? 0) - q.roll) * k; q.grip += ((t.grip ?? .3) - q.grip) * k; pose();
+    q.roll += ((t.roll ?? 0) - q.roll) * k; q.grip += ((t.grip ?? .3) - q.grip) * kg; pose();
   };
   pose();
   return { root, hand, q, pose, follow };

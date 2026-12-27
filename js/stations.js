@@ -55,7 +55,7 @@ export const stations = [
     const way = [A, V, W, B]; line(g, way, ACCENT, .8); for (const w of way) ball(g, mat.accent, .03, ...w).castShadow = false;
     return t => { const k = t % c, go = k > T[2] - .15 && k < T[6] - .15, back = k > T[10] - .15 && k < T[14] - .15, on = go || back, p = keys(K, k), x = p[0] + 1; carried.visible = on; still.visible = !on; still.position.set(...(k > T[4] && k < T[12] ? B : A));
       second.follow({ p: [-.95 + sin(t * .5) * .06, 2.25 + sin(t * .7) * .04, 1.05], phi: -.95, grip: .5 }, 1);
-      return { p: [x, p[1], p[2]], phi: -PI / 2, roll: Math.atan2(-p[2], x), grip: on || (k > T[1] + .25 && k < T[2]) || (k > T[9] + .25 && k < T[10]) ? .74 : 1 }; };
+      return { p: [x, p[1], p[2]], phi: -PI / 2, roll: Math.atan2(-p[2], x), grip: on || (k > T[1] + .25 && k < T[2]) || (k > T[9] + .25 && k < T[10]) ? .74 : 1, exact: true }; };
   } },
 
 { id: 'robot-chain', base: -1.6, cam: [2, 4.3, 7.8], look: [.35, .95, -1.5],
@@ -81,13 +81,16 @@ export const stations = [
     const cube = box(g, mat.accent, .2, .2, .2, 0, y, 0, .018), held = box(hold, mat.accent, .2, .2, .2, .095, 0, 0, .018);
     // Starting distances of the study, from 12 to 42 cm, drawn at a larger scale. After each success the arm resets the cube.
     const D = [.27, .39, .15, .33, .42, .21], start = n => { const d = D[n % 6] * 4.6, a = PI + sin(n * 2.4) * .28; return [pad[0] + cos(a) * d, pad[1] - sin(a) * d]; };
-    const reach = line(g, [[0, 0, 0], [0, 0, 0]], '#d9dcde'), up = H + .6, L = 11, P = (a, q, h) => [a, q[0], h + .095, q[1]];
+    const reach = line(g, [[0, 0, 0], [0, 0, 0]], '#d9dcde'), up = .5, L = 11, part = (k, a, b) => ease(Math.min(1, Math.max(0, (k - a) / (b - a))));
+    // One smooth arch per transfer: straight up, across, straight down.
+    const arch = (k, a, b) => { const u = (k - a) / (b - a); return [part(u, .16, .84), Math.min(part(u, 0, .36), part(1 - u, 0, .36))]; };
     return t => {
-      const n = floor(t / L), k = t % L, s = start(n), e = start(n + 1);
-      const p = keys([P(0, s, up), P(.9, s, y), P(1.6, s, y), P(2.4, s, up), P(3.6, pad, up), P(4.4, pad, y), P(5.1, pad, y), P(5.8, pad, up), P(6.5, pad, up), P(7.2, pad, y), P(7.8, pad, y), P(8.5, pad, up), P(9.4, e, up), P(10, e, y), P(10.4, e, y), P(L, e, up)], k);
-      const on = (k > 1.45 && k < 4.95) || (k > 7.65 && k < 10.3), shut = on || (k > 1.15 && k < 2) || (k > 7.4 && k < 8), x = p[0] + .95, l = k < 7.65 ? s : e, c = k <= 1.45 ? s : k < 9 ? pad : e;
+      const n = floor(t / L), k = t % L, s = start(n), e = start(n + 1), [go, h1] = arch(k, 1.4, 4), [back, h2] = arch(k, 7.4, 9.7);
+      const on = (k > 1.3 && k < 4.15) || (k > 7.3 && k < 9.85), shut = (k > .85 && k < 4.15) || (k > 6.85 && k < 9.85), l = k < 7.3 ? s : e, c = k <= 1.3 ? s : k < 9 ? pad : e;
+      const q = k < 5.8 ? [0, 1].map(i => mix(s[i], pad[i], go)) : [0, 1].map(i => mix(pad[i], e[i], back));
+      const h = k < 1.4 ? 1 - part(k, 0, .8) : k < 4 ? h1 : k < 5.8 ? part(k, 4.5, 5.3) : k < 7.4 ? 1 - part(k, 6, 6.8) : k < 9.7 ? h2 : part(k, 10.2, L);
       held.visible = on; cube.visible = !on; cube.position.set(c[0], y, c[1]); reach.set([[l[0], H + .004, l[1]], [pad[0], H + .004, pad[1]]]);
-      return { p: [x, p[1], p[2]], phi: -PI / 2, roll: Math.atan2(-p[2], x), grip: shut ? .43 : .95 };
+      const x = q[0] + .95; return { p: [x, y + .095 + h * up, q[1]], phi: -PI / 2, roll: Math.atan2(-q[1], x), grip: shut ? .43 : .95, exact: true };
     };
   } },
 
@@ -135,13 +138,12 @@ export const stations = [
     const carried = O(hold); carried.rotation.set(0, PI / 2, 0); carried.position.x = .02; carried.visible = false; api.game.hits = cells.map(c => c.hit);
     return t => {
       const G = api.game; if (G.move && G.start == null) G.start = t;
-      cells.forEach((c, i) => { c.k.visible = G.board[i] === 'X'; c.o.visible = G.board[i] === 'O' && !(G.move && G.move.cell === i && t - G.start < 2.5); });
+      cells.forEach((c, i) => { c.k.visible = G.board[i] === 'X'; c.o.visible = G.board[i] === 'O' && !(G.move && G.move.cell === i && t - G.start < 2.7); });
       const off = (p, up) => [p[0] + .85, p[1] + up, p[2]]; carried.visible = false;
       if (G.move) {
-        const e = t - G.start, to = cell(G.move.cell), up = .55, down = .08; let p;
-        if (e < .5) p = off(tray, up); else if (e < 1) p = off(tray, down); else if (e < 1.4) p = off(tray, up); else if (e < 2) p = off(to, up); else if (e < 2.5) p = off(to, down); else p = off(to, up);
-        carried.visible = e > .9 && e < 2.5; if (e > 3) { G.start = null; G.done(); }
-        return { p, phi: DOWN, grip: e > .8 && e < 2.5 ? .8 : 1 };
+        const e = t - G.start, to = cell(G.move.cell), up = .55, down = .08, a = tray, p = keys([[0, a, up], [.6, a, up], [1, a, down], [1.2, a, down], [1.55, a, up], [2.2, to, up], [2.6, to, down], [2.75, to, down], [3.2, to, up]].map(([s, q, h]) => [s, ...off(q, h)]), Math.min(e, 3.2));
+        carried.visible = e > 1.1 && e < 2.7; if (e > 3.4) { G.start = null; G.done(); }
+        return { p, phi: DOWN, roll: Math.atan2(-p[2], p[0]), grip: e > .9 && e < 2.7 ? .8 : 1, exact: true };
       }
       return { p: [1 + sin(t * .6) * .25, 1.7, -1.6 + cos(t * .6) * .2], phi: DOWN + .05, grip: .5 };
     };

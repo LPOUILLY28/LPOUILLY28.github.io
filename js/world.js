@@ -44,7 +44,7 @@ export function createWorld(el, api) {
   });
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
   const ray = new THREE.Raycaster();
-  let W = 1, H = 1, narrow = false, lean = [0, 0];
+  let W = 1, H = 1, narrow = false, lean = [0, 0], settled = 0;
 
   function size() {
     W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight; narrow = W < 900 && H > W * .8; R.setSize(W, H, false);
@@ -68,7 +68,9 @@ export function createWorld(el, api) {
     stops.forEach((q, a) => { const d = Math.abs(a - u); q.g.visible = d < 1.7; const h = Math.min(1, Math.max(0, 1.25 - d * 4)); q.hold.visible = h > .02; q.hold.scale.setScalar(Math.max(h, .01)); });
     let goal; for (const q of new Set([s, e])) if (q.g.visible) { const r = q.tick(t, q === near && work > .8); if (q === near) goal = r; }
     const g = goal.p, w = work; const T = { p: [1.5 + (g[0] - 1.5) * w, 2.5 + (g[1] - y0 - 2.5) * w, .5 + (g[2] - .5) * w], phi: -.3 + ((goal.phi || 0) + .3) * w, roll: (goal.roll || 0) * w, grip: goal.grip };
-    arm.follow(T, dt > 5 ? 1 : 1 - Math.exp(-dt * 7));
+    // Catch up softly on arrival, then follow a scripted path exactly so the gripper stays straight and the part stays in it.
+    settled = goal.exact && w > .99 ? Math.min(1, settled + dt) : 0;
+    const soft = 1 - Math.exp(-dt * 7), all = dt > 5; arm.follow(T, all ? 1 : soft + (1 - soft) * ease(settled), all ? 1 : 1 - Math.exp(-dt * 12));
     sun.position.set(bx + 4, 11, 6); sun.target.position.set(bx, 0, -1); floor.position.x = pos.x;
     R.render(scene, cam);
   }
