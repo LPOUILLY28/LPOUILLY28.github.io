@@ -41,7 +41,7 @@ export const stations = [
     };
   } },
 
-{ id: 'dual-arm-assembly', base: -1, cam: [2.4, 3.3, 8.2], look: [.55, 1.35, -1.4],
+{ id: 'dual-arm-assembly', waits: true, base: -1, cam: [2.4, 3.3, 8.2], look: [.55, 1.35, -1.4],
   build(g, hold, api) {
     const H = .8, Z = -1.55; bench(g, 4.6, 2, H, .5, Z - .15);
     const second = api.makeArm(); second.root.scale.setScalar(.82); second.root.position.set(2.45, H, Z - .55); g.add(second.root);
@@ -74,7 +74,7 @@ export const stations = [
     };
   } },
 
-{ id: 'capstone-dsrl', base: -.95, cam: [2.3, 3.1, 7.6], look: [.45, 1.3, -1.3],
+{ id: 'capstone-dsrl', waits: true, base: -.95, cam: [2.3, 3.1, 7.6], look: [.45, 1.3, -1.3],
   build(g, hold) {
     const H = .8, Z = -1.6, y = H + .1; bench(g, 4.3, 1.9, H, .55, Z);
     const pad = [1.3, Z]; box(g, mat.white, .62, .016, .62, pad[0], H + .008, pad[1], .004); for (const s of [-1, 1]) { box(g, mat.accent, .62, .004, .025, pad[0], H + .018, pad[1] + s * .295, 0); box(g, mat.accent, .025, .004, .62, pad[0] + s * .295, H + .018, pad[1], 0); }

@@ -40,7 +40,7 @@ export function createWorld(el, api) {
   const cart = group(arm.root); box(cart, mat.shell, 1.25, .07, 1, 0, -.035, 0, .015); for (const x of [-.45, .45]) for (const z of [-.34, .34]) box(cart, mat.joint, .24, .06, .16, x, -.095, z, .01); box(cart, mat.black, .24, .2, .16, .42, .09, -.42, .02); box(cart, mat.accent, .02, .035, .7, .626, -.035, 0, 0);
   const stops = stations.map((s, i) => {
     const g = group(scene, i * GAP), hold = group(arm.hand), tick = s.build(g, hold, api);
-    return { ...s, g, hold, tick, x: i * GAP };
+    return { ...s, g, hold, tick, x: i * GAP, t: 0 };
   });
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
   const ray = new THREE.Raycaster();
@@ -57,7 +57,7 @@ export function createWorld(el, api) {
 
   function frame(u, t, dt) {
     const n = stops.length - 1; u = Math.min(Math.max(u, 0), n);
-    const i = Math.min(Math.floor(u), n), j = Math.min(i + 1, n), f = u - i, k = ease(f), s = stops[i], e = stops[j], near = f < .5 ? s : e;
+    const i = Math.min(Math.floor(u), n), j = Math.min(i + 1, n), f = Math.min(1, Math.max(0, (u - i - .16) / .68)), k = ease(f), s = stops[i], e = stops[j], near = f < .5 ? s : e;
     place(s, pos, look); place(e, A, B); const hop = Math.sin(Math.PI * k);
     pos.lerp(A, k); look.lerp(B, k); pos.y += hop * 1.5; pos.z += hop * 2.2; pos.x -= hop * 1.6; look.y -= hop * .15;
     const m = api.pointer; lean[0] += ((m.active ? m.x : 0) - lean[0]) * Math.min(1, dt * 3); lean[1] += ((m.active ? m.y : 0) - lean[1]) * Math.min(1, dt * 3);
@@ -65,8 +65,12 @@ export function createWorld(el, api) {
     // The arm rides between stops with its elbow tucked in, then goes to work.
     const bx = (s.x + s.base) * (1 - k) + (e.x + e.base) * k; arm.root.position.x = bx;
     const work = ease(1 - Math.min(f, 1 - f) * 3.2), y0 = arm.root.position.y;
-    stops.forEach((q, a) => { const d = Math.abs(a - u); q.g.visible = d < 1.7; const h = Math.min(1, Math.max(0, 1.25 - d * 4)); q.hold.visible = h > .02; q.hold.scale.setScalar(Math.max(h, .01)); });
-    let goal; for (const q of new Set([s, e])) if (q.g.visible) { const r = q.tick(t, q === near && work > .8); if (q === near) goal = r; }
+    stops.forEach((q, a) => { const d = a === i ? f : a === j ? 1 - f : 9; q.g.visible = Math.abs(a - u) < 1.7; const h = Math.min(1, Math.max(0, 1.25 - d * 4)); q.hold.visible = h > .02; q.hold.scale.setScalar(Math.max(h, .01)); });
+    let goal; for (const q of new Set([s, e])) if (q.g.visible) {
+      // A pick and place has its own clock. It waits for the arm to be in place, stops when the visitor scrolls away, then starts again.
+      if (q.waits) { if (dt > 5) q.t = t; else if (q === near && settled >= 1) q.t += dt; else if (q !== near || work < .02) q.t = 0; }
+      const r = q.tick(q.waits ? q.t : t, q === near && work > .8); if (q === near) goal = r;
+    }
     const g = goal.p, w = work; const T = { p: [1.5 + (g[0] - 1.5) * w, 2.5 + (g[1] - y0 - 2.5) * w, .5 + (g[2] - .5) * w], phi: -.3 + ((goal.phi || 0) + .3) * w, roll: (goal.roll || 0) * w, grip: goal.grip };
     // Catch up softly on arrival, then follow a scripted path exactly so the gripper stays straight and the part stays in it.
     settled = goal.exact && w > .99 ? Math.min(1, settled + dt) : 0;
