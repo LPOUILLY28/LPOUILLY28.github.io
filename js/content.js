@@ -69,17 +69,17 @@ export const projects = [
 },
 {
   id: 'capstone-dsrl', group: 'Berkeley', stop: true, title: 'Reinforcement learning for robot manipulation',
-  org: 'MA 296 capstone, ICON Lab, UC Berkeley', when: 'Fall 2026', team: 'capstone team 112', role: 'the simulated study shown here, from training to evaluation',
-  lead: 'A robot policy trained by imitation fails when the scene changes. I kept that policy frozen and trained a second one, with DSRL, to choose the noise it starts from.',
+  org: 'MA 296 capstone, ICON Lab, UC Berkeley', when: 'Fall 2026', team: 'capstone team 112', role: 'the study shown here, from training the two policies to testing them. The simulated scene was built by a teammate',
+  lead: 'A policy trained by imitation succeeds less often in situations its examples rarely showed. I kept that policy frozen and trained a second one, with DSRL, to choose the noise it starts from.',
   facts: [['Success on 200 held-out scenes', '68% to 94%'], ['Success across distances, 12 to 42 cm', '49% to 86%'], ['Reinforcement learning time, laptop GPU', '47 min']],
   tools: 'Diffusion policy, DSRL, MuJoCo, xArm7 model',
-  scene: 'Pick and place from a new distance each time, the test used in the study.',
+  scene: 'Pick and place from a new distance each time. The arm then resets the cube.',
   cover: 'dsrl-distance',
   details: [
-    { h: 'Setup', p: ['A simulated xArm7 picks up a cube and places it on a pad. The base diffusion policy learns by copying 100 scripted demonstrations. DSRL, a published method by Wagenmaker and co-authors, then steers the frozen policy by learning which starting noise to give it.', 'The policy reads positions, not images. Training took 3 minutes for the base and 47 minutes for DSRL on a laptop.'] },
+    { h: 'Setup', p: ['A simulated xArm7 picks up a cube and places it on a pad. The base diffusion policy learns by copying 100 scripted demonstrations. DSRL, a published method by Wagenmaker and co-authors, then steers the frozen policy by learning which starting noise to give it.', 'The distance between cube and pad changes at every episode, around a mean of 25 cm. The policy reads positions, not images. Training took 3 minutes for the base and 47 minutes for DSRL on a laptop.'] },
     { h: 'Results', p: ['On 200 held-out scenes drawn from the training distribution, success rose from 68% to 94%. On a sweep of distances from 12 to 42 cm, it rose from 49% to 86%.', 'A control matters here. Always starting the base policy from zero noise already gives 89% and 68%. Near typical distances it does as well as DSRL, whose own contribution is at unusual ones. At 12 and 39 cm DSRL succeeds 90% and 75% of the time, against 25% and 5% for the base policy.'],
       media: [['dsrl-distance', 'Success at each distance, 20 scenes per point.'], ['dsrl-gain', 'What DSRL adds over each version of the base policy.'], ['dsrl-test', 'The 200 test scenes, and success by distance.']] },
-    { h: 'Limits', p: ['Training was unstable. Success fell to 20% at epoch 35 before recovering. The study uses one training seed and stays in simulation.'],
+    { h: 'Limits', p: ['Training was unstable. Success fell to 20% at epoch 35 before recovering, and the study uses a single training run. On the 200 scenes DSRL is also less precise than the zero-noise control, with a final error of 4.2 cm from the pad centre against 3.1 cm, because its reward only says whether the cube is on the pad.', 'Everything is in simulation. A real robot would need camera images or a cube detector.'],
       media: [['dsrl-training', 'Success on 30 held-out scenes during training.']] } ],
   links: [['Report, my sections (PDF)', PDF + 'Berkeley/DSRL_report_excerpt.pdf']]
 },

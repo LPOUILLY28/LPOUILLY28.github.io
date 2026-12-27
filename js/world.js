@@ -37,7 +37,7 @@ export function createWorld(el, api) {
   every(new THREE.BoxGeometry(.035, .035, .05), mat.steel, .07, .27, .16);
 
   const arm = makeArm(); scene.add(arm.root); arm.root.position.y = RAIL; api.arm = arm; api.makeArm = makeArm;
-  const cart = group(arm.root); box(cart, mat.shell, 1.25, .07, 1, 0, -.035, 0, .015); for (const x of [-.45, .45]) for (const z of [-.34, .34]) box(cart, mat.joint, .24, .06, .16, x, -.095, z, .01); box(cart, mat.black, .3, .26, .2, .3, .1, -.62, .02); box(cart, mat.accent, .02, .035, .7, .626, -.035, 0, 0);
+  const cart = group(arm.root); box(cart, mat.shell, 1.25, .07, 1, 0, -.035, 0, .015); for (const x of [-.45, .45]) for (const z of [-.34, .34]) box(cart, mat.joint, .24, .06, .16, x, -.095, z, .01); box(cart, mat.black, .24, .2, .16, .42, .09, -.42, .02); box(cart, mat.accent, .02, .035, .7, .626, -.035, 0, 0);
   const stops = stations.map((s, i) => {
     const g = group(scene, i * GAP), hold = group(arm.hand), tick = s.build(g, hold, api);
     return { ...s, g, hold, tick, x: i * GAP };

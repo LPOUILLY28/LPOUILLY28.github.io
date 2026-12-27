@@ -41,19 +41,21 @@ export const stations = [
     };
   } },
 
-{ id: 'dual-arm-assembly', base: -1.1, cam: [2.4, 3.3, 8.2], look: [.55, 1.35, -1.4],
+{ id: 'dual-arm-assembly', base: -1, cam: [2.4, 3.3, 8.2], look: [.55, 1.35, -1.4],
   build(g, hold, api) {
-    const H = .8, Z = -1.9; bench(g, 4.6, 2.1, H, .5, Z - .15);
+    const H = .8, Z = -1.55; bench(g, 4.6, 2, H, .5, Z - .15);
     const second = api.makeArm(); second.root.scale.setScalar(.82); second.root.position.set(2.45, H, Z - .55); g.add(second.root);
     box(g, mat.foam, .2, 1, .85, .1, H + .5, Z, .02);
     const e = group(g, 1.15, H, Z + .1); box(e, mat.joint, .8, .07, .66, .02, .035, 0, .02); box(e, mat.alu, .58, .28, .5, 0, .2, 0, .05); lathe(e, mat.steel, [[.17, 0], [.21, 0], [.21, .06], [.17, .06]], 0, .33, 0); cyl(e, mat.black, .1, .02, 0, .345, 0);
     for (let i = 0; i < 7; i++) box(e, mat.steel, .025, .36, .44, .36 + i * .05, .24, 0, .008); cyl(e, mat.alu, .15, .4, .5, .24, 0, 'x'); cyl(e, mat.steel, .03, .26, -.18, .2, .32, 'z'); cyl(e, mat.steel, .03, .26, .1, .2, .32, 'z');
-    const A = [-.95, H + .05, Z + .1], B = [1.15, H + .42, Z + .1], top = H + 1.35, still = plate(g), carried = group(hold, .02, 0, 0); carried.rotation.z = PI / 2; plate(carried).rotation.y = 0;
-    const K = [[0, A[0], A[1] + .55, A[2]], [.9, ...A], [1.3, ...A], [2.2, -.62, top, A[2]], [3.7, .72, top, A[2]], [4.8, ...B], [5.3, ...B], [6.1, B[0], B[1] + .6, B[2]], [8.4, A[0], A[1] + .55, A[2]]];
-    const way = [A, [-.62, top, A[2]], [.72, top, A[2]], B]; line(g, way, ACCENT, .8); for (const w of way) ball(g, mat.accent, .035, ...w).castShadow = false;
-    return t => { const k = t % 8.4, on = k > 1.1 && k < 5.05, p = keys(K, k); carried.visible = on; still.visible = !on; still.position.set(...(k < 3 ? A : k < 7.4 ? B : A));
-      second.follow({ p: [-1.55 + sin(t * .5) * .08, 1.75 + sin(t * .7) * .05, .75], phi: -1.05, grip: .5 }, 1);
-      return { p: [p[0] + 1.1, p[1], p[2]], phi: DOWN, grip: on ? .3 : .8 }; };
+    // The cover goes to the engine and comes back by the same waypoints, always over the foam.
+    const z = Z + .1, G = .07, A = [-.6, H + .03, z], B = [1.15, H + .41, z], top = H + 1.3, still = plate(g, mat.steel, .62), carried = group(hold, G, 0, 0); carried.rotation.z = PI / 2; plate(carried, mat.steel, .62);
+    const up = q => [q[0], q[1] + .5, z], V = [-.48, top, z], W = [.75, top, z], T = [], K = []; let c = 0;
+    for (const [d, q] of [[0, up(A)], [1, A], [.7, A], [1.3, V], [1.7, W], [1.2, B], [.7, B], [.8, up(B)], [1.2, up(B)], [.8, B], [.7, B], [1.2, W], [1.7, V], [1.3, A], [.7, A], [1, up(A)], [1, up(A)]]) { c += d; T.push(c); K.push([c, q[0], q[1] + G, q[2]]); }
+    const way = [A, V, W, B]; line(g, way, ACCENT, .8); for (const w of way) ball(g, mat.accent, .03, ...w).castShadow = false;
+    return t => { const k = t % c, go = k > T[2] - .15 && k < T[6] - .15, back = k > T[10] - .15 && k < T[14] - .15, on = go || back, p = keys(K, k), x = p[0] + 1; carried.visible = on; still.visible = !on; still.position.set(...(k > T[4] && k < T[12] ? B : A));
+      second.follow({ p: [-.95 + sin(t * .5) * .06, 2.25 + sin(t * .7) * .04, 1.05], phi: -.95, grip: .5 }, 1);
+      return { p: [x, p[1], p[2]], phi: -PI / 2, roll: Math.atan2(-p[2], x), grip: on || (k > T[1] + .25 && k < T[2]) || (k > T[9] + .25 && k < T[10]) ? .74 : 1 }; };
   } },
 
 { id: 'robot-chain', base: -1.6, cam: [2, 4.3, 7.8], look: [.35, .95, -1.5],
@@ -68,23 +70,24 @@ export const stations = [
       const s = t * .32, q = [path(s - 4), path(s - 4.4), path(s - 4.8)]; for (let i = 0; i <= 90; i++) { q[0] = path(s - 4 + i / 90 * 4); for (const n of [1, 2]) { const [x, z] = q[n - 1], dx = q[n][0] - x, dz = q[n][1] - z, d = hypot(dx, dz) || 1; q[n] = [x + dx / d * S, z + dz / d * S]; } }
       bots.forEach((b, i) => b.position.set(q[i][0], H, q[i][1])); rods.forEach((r, i) => { const [a, b] = [q[i], q[i + 1]]; r.position.set((a[0] + b[0]) / 2, H + .28, (a[1] + b[1]) / 2); r.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); });
       trail.set(Array.from({ length: 60 }, (_, i) => { const p = path(s - (59 - i) * .035); return [p[0], H + .012, p[1]]; }));
-      const x = mix(cx, q[0][0], .45) + 1.6, z = mix(cz, q[0][1], .4) + .35; return { p: [x, 1.75, z], phi: DOWN + .12, roll: 0, grip: .45 };
+      const x = mix(.3, q[0][0], .3) + 1.6, z = mix(cz, q[0][1], .3) + .55; return { p: [x, 1.6, z], phi: DOWN + .12, roll: 0, grip: .45 };
     };
   } },
 
-{ id: 'capstone-dsrl', base: -1.2, cam: [2.3, 3.1, 7.6], look: [.45, 1.3, -1.3],
+{ id: 'capstone-dsrl', base: -.95, cam: [2.3, 3.1, 7.6], look: [.45, 1.3, -1.3],
   build(g, hold) {
-    const H = .8, Z = -1.9, y = H + .11; bench(g, 4.3, 2, H, .55, Z);
-    const pad = [1.75, Z - .05]; box(g, mat.white, .62, .016, .62, pad[0], H + .008, pad[1], .004); for (const s of [-1, 1]) { box(g, mat.accent, .62, .004, .025, pad[0], H + .018, pad[1] + s * .295, 0); box(g, mat.accent, .025, .004, .62, pad[0] + s * .295, H + .018, pad[1], 0); }
-    const cube = box(g, mat.accent, .2, .2, .2, 0, y, 0, .018), held = box(hold, mat.accent, .2, .2, .2, 0, 0, 0, .018);
-    // Starting distances of the study, from 12 to 42 cm, drawn at a larger scale around the pad.
-    const D = [.27, .39, .15, .33, .42, .21], start = n => { const d = D[n % 6] * 5.6, a = PI + sin(n * 2.4) * .28; return [pad[0] + cos(a) * d, pad[1] - sin(a) * d]; };
-    const reach = line(g, [[0, 0, 0], [0, 0, 0]], '#d9dcde'), L = 5.4;
+    const H = .8, Z = -1.6, y = H + .1; bench(g, 4.3, 1.9, H, .55, Z);
+    const pad = [1.3, Z]; box(g, mat.white, .62, .016, .62, pad[0], H + .008, pad[1], .004); for (const s of [-1, 1]) { box(g, mat.accent, .62, .004, .025, pad[0], H + .018, pad[1] + s * .295, 0); box(g, mat.accent, .025, .004, .62, pad[0] + s * .295, H + .018, pad[1], 0); }
+    const cube = box(g, mat.accent, .2, .2, .2, 0, y, 0, .018), held = box(hold, mat.accent, .2, .2, .2, .095, 0, 0, .018);
+    // Starting distances of the study, from 12 to 42 cm, drawn at a larger scale. After each success the arm resets the cube.
+    const D = [.27, .39, .15, .33, .42, .21], start = n => { const d = D[n % 6] * 4.6, a = PI + sin(n * 2.4) * .28; return [pad[0] + cos(a) * d, pad[1] - sin(a) * d]; };
+    const reach = line(g, [[0, 0, 0], [0, 0, 0]], '#d9dcde'), up = H + .6, L = 11, P = (a, q, h) => [a, q[0], h + .095, q[1]];
     return t => {
-      const n = floor(t / L), k = t % L, s = start(n), nx = start(n + 1), up = H + .75, on = k > 1.05 && k < 3.35;
-      const p = keys([[0, s[0], up, s[1]], [.8, s[0], y, s[1]], [1.15, s[0], y, s[1]], [1.9, s[0], up, s[1]], [2.8, pad[0], up, pad[1]], [3.3, pad[0], y, pad[1]], [3.5, pad[0], y, pad[1]], [4.1, pad[0], up, pad[1]], [L, nx[0], up, nx[1]]], k);
-      held.visible = on; cube.visible = !on; const c = k <= 1.05 ? s : k < 4.5 ? pad : nx; cube.position.set(c[0], y, c[1]); const l = k < 4.5 ? s : nx; reach.set([[l[0], H + .004, l[1]], [pad[0], H + .004, pad[1]]]);
-      return { p: [p[0] + 1.2, p[1], p[2]], phi: DOWN, grip: on ? .52 : .95 };
+      const n = floor(t / L), k = t % L, s = start(n), e = start(n + 1);
+      const p = keys([P(0, s, up), P(.9, s, y), P(1.6, s, y), P(2.4, s, up), P(3.6, pad, up), P(4.4, pad, y), P(5.1, pad, y), P(5.8, pad, up), P(6.5, pad, up), P(7.2, pad, y), P(7.8, pad, y), P(8.5, pad, up), P(9.4, e, up), P(10, e, y), P(10.4, e, y), P(L, e, up)], k);
+      const on = (k > 1.45 && k < 4.95) || (k > 7.65 && k < 10.3), shut = on || (k > 1.15 && k < 2) || (k > 7.4 && k < 8), x = p[0] + .95, l = k < 7.65 ? s : e, c = k <= 1.45 ? s : k < 9 ? pad : e;
+      held.visible = on; cube.visible = !on; cube.position.set(c[0], y, c[1]); reach.set([[l[0], H + .004, l[1]], [pad[0], H + .004, pad[1]]]);
+      return { p: [x, p[1], p[2]], phi: -PI / 2, roll: Math.atan2(-p[2], x), grip: shut ? .43 : .95 };
     };
   } },
 
@@ -118,29 +121,29 @@ export const stations = [
     };
   } },
 
-{ id: 'hackathon', base: -1.1, cam: [2.9, 4.1, 7.1], look: [.45, 1.25, -1.2],
+{ id: 'hackathon', base: -.85, cam: [2.9, 4.1, 7.1], look: [.45, 1.25, -1.2],
   build(g, hold, api) {
-    const H = .86; bench(g, 4.2, 2.1, H, .3, -1.95);
-    const B = [.2, -1.9], s = .5, cell = i => [B[0] + (i % 3 - 1) * s, H + .05, B[1] + (floor(i / 3) - 1) * s], cells = [];
+    const H = .86; bench(g, 4.2, 1.9, H, .3, -1.65);
+    const B = [.2, -1.6], s = .5, cell = i => [B[0] + (i % 3 - 1) * s, H + .05, B[1] + (floor(i / 3) - 1) * s], cells = [];
     box(g, mat.white, 1.62, .04, 1.62, B[0], H + .02, B[1], .01); for (const k of [-.5, .5]) { box(g, mat.black, .016, .006, 1.44, B[0] + k * s, H + .042, B[1], 0); box(g, mat.black, 1.44, .006, .016, B[0], H + .042, B[1] + k * s, 0); }
     const O = p => { const o = torus(p, mat.accent, .125, .036); o.rotation.x = PI / 2; return o; }, X = p => { const x = group(p); for (const r of [1, -1]) box(x, mat.black, .36, .06, .065, 0, 0, 0, .01).rotation.y = r * PI / 4; return x; };
     for (let i = 0; i < 9; i++) {
       const [x, y, z] = cell(i), hit = new THREE.Mesh(new THREE.BoxGeometry(s, .12, s), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(x, y + .05, z); hit.userData.cell = i; g.add(hit);
       const o = O(g), k = X(g); o.position.set(x, y + .035, z); k.position.set(x, y + .03, z); o.visible = k.visible = false; cells.push({ hit, o, k });
     }
-    const tray = [-1.3, H + .06, -1.7]; box(g, mat.alu, .5, .05, 1, tray[0], H + .025, tray[2], .01); for (let i = 0; i < 3; i++) O(g).position.set(tray[0], H + .086, tray[2] - .32 + i * .32);
+    const tray = [-1.15, H + .06, -1.4]; box(g, mat.alu, .5, .05, 1, tray[0], H + .025, tray[2], .01); for (let i = 0; i < 3; i++) O(g).position.set(tray[0], H + .086, tray[2] - .32 + i * .32);
     const carried = O(hold); carried.rotation.set(0, PI / 2, 0); carried.position.x = .02; carried.visible = false; api.game.hits = cells.map(c => c.hit);
     return t => {
       const G = api.game; if (G.move && G.start == null) G.start = t;
       cells.forEach((c, i) => { c.k.visible = G.board[i] === 'X'; c.o.visible = G.board[i] === 'O' && !(G.move && G.move.cell === i && t - G.start < 2.5); });
-      const off = (p, up) => [p[0] + 1.1, p[1] + up, p[2]]; carried.visible = false;
+      const off = (p, up) => [p[0] + .85, p[1] + up, p[2]]; carried.visible = false;
       if (G.move) {
-        const e = t - G.start, to = cell(G.move.cell), up = .75, down = .08; let p;
+        const e = t - G.start, to = cell(G.move.cell), up = .55, down = .08; let p;
         if (e < .5) p = off(tray, up); else if (e < 1) p = off(tray, down); else if (e < 1.4) p = off(tray, up); else if (e < 2) p = off(to, up); else if (e < 2.5) p = off(to, down); else p = off(to, up);
         carried.visible = e > .9 && e < 2.5; if (e > 3) { G.start = null; G.done(); }
         return { p, phi: DOWN, grip: e > .8 && e < 2.5 ? .8 : 1 };
       }
-      return { p: [1.25 + sin(t * .6) * .25, 1.7, -1.85 + cos(t * .6) * .2], phi: DOWN + .05, grip: .5 };
+      return { p: [1 + sin(t * .6) * .25, 1.7, -1.6 + cos(t * .6) * .2], phi: DOWN + .05, grip: .5 };
     };
   } },
 
@@ -167,7 +170,7 @@ export const stations = [
     for (let i = 0; i < 5; i++) slab(g, mat.shell, [...up, ...lo.slice(1, -1)], .02, .95, H + .16, -2.45 + i * .26, .004); for (const [x, y] of [[1.35, .27], [1.95, .25]]) cyl(g, mat.steel, .035, 1.3, x, H + y, -1.93, 'z');
     const e = group(g, .35, H, -1.7); cyl(e, mat.alu, .16, .5, 0, .25, 0); for (let i = 0; i < 8; i++) cyl(e, mat.steel, .26, .016, 0, .12 + i * .048, 0, 'y', .26, 40); box(e, mat.alu, .44, .05, .44, 0, .025, 0, .01);
     lathe(g, mat.steel, [[0, .02], [.2, .02], [.24, 0], [.28, .02], [.24, .13], [.19, .14], [.15, .07], [0, .06]], -.3, H, -1.55);
-    return t => ({ p: [1.35 + sin(t * .5) * .7, 1.95 + sin(t * .8) * .06, -1.75], phi: DOWN + .06, grip: .5 });
+    return t => ({ p: [1.25 + sin(t * .5) * .55, 1.8 + sin(t * .8) * .06, -1.75], phi: DOWN + .06, grip: .5 });
   } },
 
 { id: 'education', base: -.2, cam: [2.6, 2.3, 8.6], look: [.55, 1.75, 0],
