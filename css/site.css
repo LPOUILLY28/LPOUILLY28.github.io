@@ -17,7 +17,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 #world { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; opacity: 0; transition: opacity .6s; }
 .live #world { opacity: 1; }
-#scrim { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--paper) calc(var(--side) + var(--col, 430px)), rgb(245 245 243 / 0) calc(var(--side) + var(--col, 430px) + 9vw)); display: none; }
+#scrim { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--paper) calc(var(--side) + var(--col, 430px)), rgb(245 245 243 / 0) calc(var(--side) + var(--col, 430px) + 3vw)); display: none; }
 .live #scrim { display: block; } [data-stop=earlier-work] { --col: 540px; }
 
 #bar { position: absolute; z-index: 4; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px var(--side); }
@@ -75,6 +75,7 @@ dialog { border: 0; padding: 0; color: var(--ink); background: #fff; max-width: 
 figure { margin: 0; } figure img, figure video { width: auto; max-height: 460px; margin: 0 auto; } figcaption { margin: 10px auto 0; font-size: 16px; line-height: 1.35; text-align: center; max-width: 60ch; }
 .paper footer { margin-top: 46px; padding-top: 16px; border-top: 1px solid var(--rule); text-align: center; } .paper footer a { display: inline-block; padding: 8px 0; }
 
+@media (max-width: 1180px) and (min-width: 900px) { :root { --col: 350px; } .words { width: 350px; } }
 @media (max-width: 899px) and (min-aspect-ratio: 5/4) { :root { --col: 40vw; } .live .words { width: 47%; } }
 @media (max-width: 899px) and (max-aspect-ratio: 5/4) {
   #scrim { background: linear-gradient(0deg, var(--paper) var(--cut, 46%), rgb(245 245 243 / 0) calc(var(--cut, 46%) + 10%)); }

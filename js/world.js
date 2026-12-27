@@ -50,7 +50,7 @@ export function createWorld(el, api) {
     W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight; narrow = W < 900 && H > W * .8; R.setSize(W, H, false);
     cam.aspect = W / H; cam.fov = narrow ? 40 : 33;
     // Slide the picture away from the words: right on wide screens, up on narrow ones.
-    if (narrow) cam.setViewOffset(W, H, 0, H * .225, W, H); else cam.setViewOffset(W, H, -W * .2, H * .01, W, H);
+    if (narrow) cam.setViewOffset(W, H, 0, H * .225, W, H); else cam.setViewOffset(W, H, -W * .215, H * .01, W, H);
     cam.updateProjectionMatrix();
   }
   const place = (s, p, l) => { const k = narrow ? Math.max(1.2, .72 / cam.aspect) : 1.13 * Math.max(1, 1.62 / cam.aspect); l.set(s.x + s.look[0], s.look[1], s.look[2]); p.set(s.x + s.cam[0], s.cam[1], s.cam[2]).sub(l).multiplyScalar(k).add(l); };

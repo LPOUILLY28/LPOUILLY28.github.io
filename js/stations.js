@@ -21,7 +21,7 @@ export const stations = [
 { id: 'home', base: -.35, cam: [2.6, 2.2, 8.2], look: [.55, 1.75, 0],
   build(g, hold, api) { const f = group(hold, .02, 0, 0); f.rotation.z = -PI / 2; flange(f); const go = idle(); return t => ({ ...go(t, hub(api.pointer)), grip: .55 }); } },
 
-{ id: 'visual-inertial-odometry', base: -1.9, cam: [2.2, 3, 8.4], look: [.35, 1.75, -1.4],
+{ id: 'visual-inertial-odometry', base: -1.7, cam: [2.2, 3, 9], look: [.45, 1.75, -1.4],
   build(g) {
     // The room: plain blocks, with 64 landmarks on their faces, as many as the filter keeps.
     const rooms = [[-.9, -4, 1, 2.1, .8], [.6, -4.3, 1.3, 1.2, .8], [2.3, -4, 1, 2.6, .8], [3.5, -2.8, .8, 1.5, .8]], pts = [], P = (a, b) => { const q = sin(a * 91.7 + b * 47.3) * 4375.5; return q - floor(q); };
@@ -37,11 +37,11 @@ export const stations = [
       const s = t * .42, p = at(s), v = at(s + .02).sub(p), n = at(s + .04).sub(at(s + .02)).sub(v); d.position.copy(p); d.rotation.y = Math.atan2(-v.z, v.x); body.rotation.set(max(min(n.z * 60, .3), -.3), 0, max(min(-v.length() * 5, 0), -.25)); props.forEach((b, i) => b.rotation.y = t * 38 * (i % 2 ? 1 : -1));
       trail.set(Array.from({ length: 70 }, (_, i) => at(s - (69 - i) * .035).toArray()));
       const near = pts.map(q => [q.distanceTo(p), q]).sort((a, b) => a[0] - b[0]).slice(0, 14); rays.geometry.setAttribute('position', new THREE.Float32BufferAttribute(near.flatMap(([, q]) => [p.x, p.y, p.z, q.x, q.y, q.z]), 3));
-      const x = p.x + 1.9, y = p.y, z = p.z, r = hypot(x, z), k = min(1.75, r - .6) / r; return { p: [x * k, mix(1.9, y, .8), z * k], phi: Math.atan2(y - 1.9, r) * .6, grip: .5 };
+      const x = p.x + 1.7, y = p.y, z = p.z, r = hypot(x, z), k = min(1.75, r - .6) / r; return { p: [x * k, mix(1.9, y, .8), z * k], phi: Math.atan2(y - 1.9, r) * .6, grip: .5 };
     };
   } },
 
-{ id: 'dual-arm-assembly', base: -1.3, cam: [2.4, 3.3, 8], look: [.5, 1.35, -1.4],
+{ id: 'dual-arm-assembly', base: -1.1, cam: [2.4, 3.3, 8.2], look: [.55, 1.35, -1.4],
   build(g, hold, api) {
     const H = .8, Z = -1.9; bench(g, 4.6, 2.1, H, .5, Z - .15);
     const second = api.makeArm(); second.root.scale.setScalar(.82); second.root.position.set(2.45, H, Z - .55); g.add(second.root);
@@ -53,10 +53,10 @@ export const stations = [
     const way = [A, [-.62, top, A[2]], [.72, top, A[2]], B]; line(g, way, ACCENT, .8); for (const w of way) ball(g, mat.accent, .035, ...w).castShadow = false;
     return t => { const k = t % 8.4, on = k > 1.1 && k < 5.05, p = keys(K, k); carried.visible = on; still.visible = !on; still.position.set(...(k < 3 ? A : k < 7.4 ? B : A));
       second.follow({ p: [-1.55 + sin(t * .5) * .08, 1.75 + sin(t * .7) * .05, .75], phi: -1.05, grip: .5 }, 1);
-      return { p: [p[0] + 1.3, p[1], p[2]], phi: DOWN, grip: on ? .3 : .8 }; };
+      return { p: [p[0] + 1.1, p[1], p[2]], phi: DOWN, grip: on ? .3 : .8 }; };
   } },
 
-{ id: 'robot-chain', base: -1.7, cam: [2, 4.3, 7.4], look: [.45, .95, -1.5],
+{ id: 'robot-chain', base: -1.6, cam: [2, 4.3, 7.8], look: [.35, .95, -1.5],
   build(g) {
     const H = .42, cx = .75, cz = -2.1, S = .7; box(g, mat.pale, 5, .06, 2.9, cx, H - .03, cz, .015); box(g, mat.alu, 4.8, .1, 2.7, cx, H - .11, cz, .01); for (const x of [-2, 0, 2]) for (const z of [-1, 1]) box(g, mat.alu, .09, H - .16, .09, cx + x, (H - .16) / 2, cz + z * 1.2, .01);
     const post = (x, z) => { cyl(g, mat.joint, .07, .5, x, H + .25, z); cyl(g, mat.black, .11, .02, x, H + .01, z); }; post(cx - .5, cz); post(cx + .5, cz);
@@ -68,7 +68,7 @@ export const stations = [
       const s = t * .32, q = [path(s - 4), path(s - 4.4), path(s - 4.8)]; for (let i = 0; i <= 90; i++) { q[0] = path(s - 4 + i / 90 * 4); for (const n of [1, 2]) { const [x, z] = q[n - 1], dx = q[n][0] - x, dz = q[n][1] - z, d = hypot(dx, dz) || 1; q[n] = [x + dx / d * S, z + dz / d * S]; } }
       bots.forEach((b, i) => b.position.set(q[i][0], H, q[i][1])); rods.forEach((r, i) => { const [a, b] = [q[i], q[i + 1]]; r.position.set((a[0] + b[0]) / 2, H + .28, (a[1] + b[1]) / 2); r.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); });
       trail.set(Array.from({ length: 60 }, (_, i) => { const p = path(s - (59 - i) * .035); return [p[0], H + .012, p[1]]; }));
-      const x = mix(cx, q[0][0], .45) + 1.7, z = mix(cz, q[0][1], .4) + .35; return { p: [x, 1.75, z], phi: DOWN + .12, roll: 0, grip: .45 };
+      const x = mix(cx, q[0][0], .45) + 1.6, z = mix(cz, q[0][1], .4) + .35; return { p: [x, 1.75, z], phi: DOWN + .12, roll: 0, grip: .45 };
     };
   } },
 
@@ -144,7 +144,7 @@ export const stations = [
     };
   } },
 
-{ id: 'formula-student', base: -2.6, cam: [2, 3, 8.2], look: [.15, 1.05, -1.6],
+{ id: 'formula-student', base: -2.3, cam: [1.9, 3, 8.8], look: [-.05, 1.05, -1.6],
   build(g, hold, api) {
     const c = group(g, .85, 0, -3), R = .5, T = (...p) => tube(c, mat.joint, p, .032);
     const wheel = p => { const w = group(p); const tyre = lathe(w, mat.rubber, [[.3, -.15], [.44, -.17], [.49, -.13], [.5, 0], [.49, .13], [.44, .17], [.3, .15]]); tyre.rotation.x = PI / 2; const rim = lathe(w, mat.alu, [[.3, -.15], [.27, -.13], [.27, .1], [.3, .15]]); rim.rotation.x = PI / 2; for (let i = 0; i < 5; i++) { const s = group(w); s.rotation.z = i / 5 * PI * 2; box(s, mat.alu, .07, .25, .04, 0, .15, .08, .01); } cyl(w, mat.steel, .06, .12, 0, 0, .06, 'z'); return w; };
@@ -156,7 +156,7 @@ export const stations = [
     box(c, mat.alu, .62, .36, .46, 1.15, .52, 0, .03); for (let i = 0; i < 6; i++) box(c, mat.steel, .42, .014, .4, 1.1, .74 + i * .045, 0, 0); cyl(c, mat.alu, .16, .1, 1.2, .52, .28, 'z'); box(c, mat.black, .1, .72, .44, .48, .66, 0, .04).rotation.z = -.2; box(c, mat.black, .5, .06, .44, .15, .34, 0, .02); const sw = torus(c, mat.black, .14, .02, -.25, .98, 0); sw.rotation.y = PI / 2 - .2;
     box(c, mat.accent, .06, .26, .1, -1.55, .5, .1, .01).rotation.z = -.2; box(c, mat.accent, .06, .26, .1, -1.55, .5, -.1, .01).rotation.z = -.2;      // brake and throttle pedals
     const h = group(hold, .2), w = wheel(h);
-    return t => { const k = ease((sin(t * .7) + .75) * 1.1); h.rotation.y = -api.arm.q.yaw; w.rotation.z = k > .95 ? -t * 2 : 0; return { p: [mix(1.35, 1.6, k), mix(1.35, .5, k), mix(-1.1, -1.76, k)], phi: 0, grip: .4 }; };
+    return t => { const k = ease((sin(t * .7) + .75) * 1.1); h.rotation.y = -api.arm.q.yaw; w.rotation.z = k > .95 ? -t * 2 : 0; return { p: [mix(1.05, 1.3, k), mix(1.35, .5, k), mix(-1.1, -1.76, k)], phi: 0, grip: .4 }; };
   } },
 
 { id: 'earlier-work', base: -.8, cam: [2.9, 2.9, 7.8], look: [.6, 1.25, -1.1],
