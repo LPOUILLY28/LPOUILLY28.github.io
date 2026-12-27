@@ -53,7 +53,7 @@ export function createWorld(el, api) {
     if (narrow) cam.setViewOffset(W, H, 0, H * .225, W, H); else cam.setViewOffset(W, H, -W * .215, H * .01, W, H);
     cam.updateProjectionMatrix();
   }
-  const place = (s, p, l) => { const k = narrow ? Math.max(1.2, .72 / cam.aspect) : 1.13 * Math.max(1, 1.62 / cam.aspect); l.set(s.x + s.look[0], s.look[1], s.look[2]); p.set(s.x + s.cam[0], s.cam[1], s.cam[2]).sub(l).multiplyScalar(k).add(l); };
+  const place = (s, p, l) => { const k = narrow ? Math.max(1.2, .72 / cam.aspect) : 1.13 * Math.max(1, 1.62 / cam.aspect); const x = s.x + (narrow ? s.side || 0 : 0); l.set(x + s.look[0], s.look[1], s.look[2]); p.set(x + s.cam[0], s.cam[1], s.cam[2]).sub(l).multiplyScalar(k).add(l); };
 
   function frame(u, t, dt) {
     const n = stops.length - 1; u = Math.min(Math.max(u, 0), n);

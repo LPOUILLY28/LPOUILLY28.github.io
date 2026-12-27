@@ -1,4 +1,5 @@
 // One entry per stop on the rail, in page order. Each builds its props at the origin and returns what the arm does there.
+//   side  how far the view slides right on a phone
 //   base  where the arm parks        cam / look  camera position and aim, relative to the stop
 //   build(g, hold, api) -> tick(t, near) -> { p, phi, roll, grip } relative to the arm's base; things in `hold` ride in the gripper
 import * as THREE from 'three';
@@ -21,23 +22,62 @@ export const stations = [
 { id: 'home', base: -.35, cam: [2.6, 2.2, 8.2], look: [.55, 1.75, 0],
   build(g, hold, api) { const f = group(hold, .02, 0, 0); f.rotation.z = -PI / 2; flange(f); const go = idle(); return t => ({ ...go(t, hub(api.pointer)), grip: .55 }); } },
 
-{ id: 'visual-inertial-odometry', base: -1.7, cam: [2.2, 3, 9], look: [.45, 1.75, -1.4],
-  build(g) {
-    // The room: plain blocks, with 64 landmarks on their faces, as many as the filter keeps.
-    const rooms = [[-.9, -4, 1, 2.1, .8], [.6, -4.3, 1.3, 1.2, .8], [2.3, -4, 1, 2.6, .8], [3.5, -2.8, .8, 1.5, .8]], pts = [], P = (a, b) => { const q = sin(a * 91.7 + b * 47.3) * 4375.5; return q - floor(q); };
-    for (const [x, z, w, h, d] of rooms) box(g, mat.pale, w, h, d, x, h / 2, z, .01);
-    for (let i = 0; i < 64; i++) { const [x, z, w, h, d] = rooms[i % 4], top = i % 5 === 0; pts.push(new THREE.Vector3(x + (P(i, 1) - .5) * w * .9, top ? h : h * (.12 + P(i, 2) * .84), top ? z + (P(i, 3) - .5) * d * .9 : z + d / 2)); }
-    const dot = new THREE.InstancedMesh(new THREE.SphereGeometry(.024, 10, 8), new THREE.MeshBasicMaterial({ color: ACCENT }), 64), M = new THREE.Matrix4(); pts.forEach((v, i) => dot.setMatrixAt(i, M.makeTranslation(v.x, v.y, v.z))); dot.frustumCulled = false; g.add(dot);
-    const at = s => new THREE.Vector3(1 + 1.75 * sin(s), 2.1 + .5 * sin(2 * s + .6), -1.9 + .65 * cos(s) + .25 * sin(2 * s));
-    line(g, Array.from({ length: 161 }, (_, i) => at(i / 160 * PI * 2).toArray()), '#7c8288', .45); const trail = line(g, [[0, 0, 0], [0, 0, 0]]), rays = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: .28 })); rays.frustumCulled = false; g.add(rays);
-    const d = group(g), body = group(d); box(body, mat.black, .34, .09, .2, 0, 0, 0, .03); box(body, mat.shell, .24, .05, .15, 0, .065, 0, .02); cyl(body, mat.joint, .035, .05, .18, -.01, 0, 'x'); const props = [];
-    for (const a of [1, 3, 5, 7]) { const x = cos(a * PI / 4) * .36, z = sin(a * PI / 4) * .36; tube(body, mat.black, [[0, 0, 0], [x, .01, z]], .017); cyl(body, mat.joint, .04, .07, x, .04, z); const r = cyl(body, new THREE.MeshBasicMaterial({ color: '#5b6066', transparent: true, opacity: .16, depthWrite: false }), .19, .004, x, .085, z, 'y', .19, 40); r.castShadow = false; const b = box(body, mat.black, .36, .008, .025, x, .085, z, 0); props.push(b); }
-    d.scale.setScalar(1.25);
+{ id: 'visual-inertial-odometry', waits: true, side: .8, base: -1.9, cam: [2.1, 4.9, 8.4], look: [.42, 1.4, -1.7],
+  build(root) {
+    // A drone crosses a building where GPS does not reach. Two estimates of its path start together:
+    // inertial sensing alone drifts away, and the one corrected by the camera stays on the real path.
+    const SHIFT = -.3, g = group(root, SHIFT), DRIFT = '#b5562b', X0 = .1, X1 = 3.75, Z0 = -3.9, Z1 = -1, TOP = 2.35, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+    box(g, mat.pale, X1 - X0, .05, Z1 - Z0, (X0 + X1) / 2, .025, (Z0 + Z1) / 2, .01);
+    for (const x of [X0, X1]) for (const z of [Z0, Z1]) box(g, mat.joint, .05, TOP, .05, x, TOP / 2, z, .005);
+    for (const z of [Z0, Z1]) box(g, mat.joint, X1 - X0, .05, .05, (X0 + X1) / 2, TOP, z, .005); for (const x of [X0, X1]) box(g, mat.joint, .05, .05, Z1 - Z0, x, TOP, (Z0 + Z1) / 2, .005);
+    const glass = (o, c = '#8fa3b8') => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+    box(g, glass(.13), X1 - X0, .02, Z1 - Z0, (X0 + X1) / 2, TOP + .02, (Z0 + Z1) / 2, 0).castShadow = false;
+    const posts = [[1.55, -2.62], [2.78, -2.3]], wall = box(g, mat.white, X1 - X0, 1.5, .05, (X0 + X1) / 2, .75, Z0, .005); wall.castShadow = false;
+    for (const [x, z] of posts) box(g, mat.shell, .3, 1.7, .3, x, .85, z, .01);
+
+    // Marks the camera can recognise, on the wall and on the posts. They turn blue while they are in view.
+    const rnd = (a, b) => { const q = sin(a * 91.7 + b * 47.3) * 4375.5; return q - floor(q); }, marks = [];
+    for (let i = 0; i < 26; i++) marks.push([mix(X0 + .2, X1 - .2, (i + rnd(i, 1)) / 26), .2 + rnd(i, 2) * 1.2, Z0 + .03, 0]);
+    for (const [x, z] of posts) for (let i = 0; i < 8; i++) marks.push([x + (rnd(i, x) - .5) * .2, .25 + i * .18, z + .155, 0], [x - .155, .3 + i * .17, z + (rnd(i, z) - .5) * .2, PI / 2]);
+    const cross = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-.04, 0, 0, .04, 0, 0, 0, -.04, 0, 0, .04, 0], 3)), off = new THREE.LineBasicMaterial({ color: '#7f868d' }), seen = new THREE.LineBasicMaterial({ color: ACCENT });
+    const spots = marks.map(([x, y, z, r]) => { const o = new THREE.LineSegments(cross, off); o.position.set(x, y, z); o.rotation.y = r; g.add(o); return o; });
+
+    // The satellite signal stops at the roof.
+    const sat = group(g, 3, 3.5, -2.7); sat.rotation.set(.3, -.5, .25); box(sat, mat.steel, .2, .2, .26, 0, 0, 0, .02); for (const x of [-1, 1]) { box(sat, mat.accent, .42, .012, .2, x * .36, 0, 0, 0); } cyl(sat, mat.shell, .1, .04, 0, -.13, 0, 'y', .03);
+    for (let i = 0; i < 9; i++) { const k = i / 9; tube(g, mat.grey, [[mix(2.95, 2.5, k), mix(3.25, TOP + .06, k), -2.6], [mix(2.95, 2.5, k + .06), mix(3.25, TOP + .06, k + .06), -2.6]], .011); }
+    for (const r of [1, -1]) box(g, new THREE.MeshBasicMaterial({ color: DRIFT }), .26, .035, .035, 2.5, TOP + .06, -2.6, 0).rotation.z = r * PI / 4;
+
+    // Small captions that always face the visitor.
+    const label = (text, color) => { const c = canvas(384, 68); let w = 0; c.redraw((x, W, h) => { x.font = `42px ${FONT}`; w = x.measureText(text).width + 32; x.fillStyle = '#fbfbfa'; x.beginPath(); x.roundRect((W - w) / 2, 3, w, h - 6, 8); x.fill(); x.lineWidth = 2; x.strokeStyle = color; x.stroke(); x.lineWidth = .8; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, h / 2 + 1); x.strokeText(text, W / 2, h / 2 + 1); });
+      const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.tex, transparent: true, depthTest: false })); o.scale.set(384 / 68 * .3, .3, 1); o.renderOrder = 5; g.add(o); return o; };
+    label('no GPS indoors', INK).position.set(1.45, TOP + .3, -2.6);
+    const nameA = label('camera + inertial', ACCENT), nameB = label('inertial only', DRIFT);
+
+    const curve = new THREE.CatmullRomCurve3([v3(.55, .95, -3.1), v3(.75, 1.15, -2.2), v3(1.55, 1.25, -1.7), v3(2.15, 1.2, -2.35), v3(2.65, 1.25, -3.15), v3(3.32, 1.15, -2.6), v3(3.2, .5, -1.55)]), N = 150;
+    const real = curve.getSpacedPoints(N), drift = real.map((p, i) => { const k = i / N; return p.clone().add(v3(-.95 * k ** 2.6, .62 * k * k, .25 * k * k)); });
+    // The camera pulls the estimate back again and again, so its error stays small.
+    const kept = real.map((p, i) => { const k = i / N * 9, e = .025 + .03 * (k - floor(k)); return p.clone().add(v3(sin(i * .05) * e, e * .6, cos(i * .04) * e)); });
+    const path = (color, r, opacity = 1) => { const m = new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity }); return pts => { const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N * 2, r, 6), m); g.add(o); const full = o.geometry.index.count; return k => o.geometry.setDrawRange(0, floor(full * k / 36) * 36); }; };
+    path('#4a5057', .011)(real); const showA = path(ACCENT, .02)(kept), showB = path(DRIFT, .02)(drift);
+    for (const [p, m] of [[real[0], mat.black], [real[N], mat.black]]) { cyl(g, m, .24, .02, p.x, .06, p.z, 'y', .24, 40); cyl(g, mat.white, .2, .022, p.x, .062, p.z, 'y', .2, 40); }
+
+    const drone = () => { const d = group(g), props = []; d.scale.setScalar(.64); box(d, mat.black, .34, .09, .2, 0, 0, 0, .03); box(d, mat.shell, .24, .05, .15, 0, .065, 0, .02); cyl(d, mat.joint, .035, .05, .18, -.01, 0, 'x');
+      for (const a of [1, 3, 5, 7]) { const x = cos(a * PI / 4) * .36, z = sin(a * PI / 4) * .36; tube(d, mat.black, [[0, 0, 0], [x, .01, z]], .017); cyl(d, mat.joint, .04, .07, x, .04, z); cyl(d, glass(.16, '#5b6066'), .19, .004, x, .085, z, 'y', .19, 40).castShadow = false; props.push(box(d, mat.black, .36, .008, .025, x, .085, z, 0)); } return { d, props }; };
+    const { d, props } = drone(), ghost = drone(); const gm = glass(.55, DRIFT); ghost.d.traverse(o => { if (o.isMesh) { o.material = gm; o.castShadow = false; } });
+    const cloud = ball(g, glass(.1, DRIFT), 1); cloud.castShadow = false;
+    const FAR = 1.25, HX = .5, HY = .34, fan = new THREE.BufferGeometry(); fan.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, FAR, HY, HX, FAR, HY, -HX, FAR, -HY, -HX, FAR, -HY, HX], 3)); fan.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1]);
+    const eye = new THREE.Mesh(fan, glass(.12, ACCENT)); d.add(eye); eye.scale.setScalar(1 / .64); eye.add(new THREE.LineSegments(new THREE.EdgesGeometry(fan), new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: .35 })));
+
+    const FLY = 11, LOOP = 15.5, spot = (a, k) => { const i = min(k * N, N - 1e-3), n = floor(i); return a[n].clone().lerp(a[n + 1], i - n); };
+    let turn = null, before = 0; const local = v3();
     return t => {
-      const s = t * .42, p = at(s), v = at(s + .02).sub(p), n = at(s + .04).sub(at(s + .02)).sub(v); d.position.copy(p); d.rotation.y = Math.atan2(-v.z, v.x); body.rotation.set(max(min(n.z * 60, .3), -.3), 0, max(min(-v.length() * 5, 0), -.25)); props.forEach((b, i) => b.rotation.y = t * 38 * (i % 2 ? 1 : -1));
-      trail.set(Array.from({ length: 70 }, (_, i) => at(s - (69 - i) * .035).toArray()));
-      const near = pts.map(q => [q.distanceTo(p), q]).sort((a, b) => a[0] - b[0]).slice(0, 14); rays.geometry.setAttribute('position', new THREE.Float32BufferAttribute(near.flatMap(([, q]) => [p.x, p.y, p.z, q.x, q.y, q.z]), 3));
-      const x = p.x + 1.7, y = p.y, z = p.z, r = hypot(x, z), k = min(1.75, r - .6) / r; return { p: [x * k, mix(1.9, y, .8), z * k], phi: Math.atan2(y - 1.9, r) * .6, grip: .5 };
+      const c = t % LOOP, raw = min(max((c - 1) / FLY, 0), 1), k = raw + sin(raw * PI * 2) * -.045, p = spot(real, k), q = spot(drift, k), ahead = curve.getTangentAt(min(k + .02, 1));
+      const yaw = Math.atan2(-ahead.z, ahead.x); if (turn === null || c < before) turn = yaw; turn += Math.atan2(sin(yaw - turn), cos(yaw - turn)) * .12; before = c;
+      const moving = sin(raw * PI); d.position.copy(p); d.rotation.set(0, turn, -.16 * moving); ghost.d.position.copy(q); ghost.d.rotation.copy(d.rotation); for (const l of [props, ghost.props]) l.forEach((b, i) => b.rotation.y = t * 38 * (i % 2 ? 1 : -1));
+      showA(k); showB(k); const away = p.distanceTo(q); ghost.d.visible = cloud.visible = nameB.visible = away > .16; cloud.position.copy(q); cloud.scale.setScalar(.12 + away * .38);
+      nameA.position.set(p.x - .1, p.y - .36, p.z); nameB.position.set(q.x, q.y + .42, q.z); nameA.visible = c > 1.4;
+      d.updateMatrixWorld(true); for (const o of spots) { o.getWorldPosition(local); eye.worldToLocal(local); const f = local.x / FAR; o.material = f > .05 && f < 1.15 && Math.abs(local.y) < HY * f && Math.abs(local.z) < HX * f ? seen : off; }
+      const x = p.x + SHIFT + 1.9, r = hypot(x, p.z), m = 1.62 / r; return { p: [x * m, 1.95, p.z * m], phi: -.25, grip: .5, exact: true };
     };
   } },
 

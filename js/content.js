@@ -8,10 +8,10 @@ export const projects = [
 {
   id: 'visual-inertial-odometry', group: 'Berkeley', stop: true, title: 'Visual-inertial odometry under a compute budget',
   org: 'EECS 216, UC Berkeley', when: 'Fall 2026', team: 'Leo Pouilly, Taerang Lee, Yisha Tang', role: 'the C++ MSCKF filter that fuses camera and IMU',
-  lead: 'A drone has to know where it is from one small camera and an inertial sensor, with a fixed amount of computing per frame. Our filter stays under 10 million instructions on its most expensive frame.',
+  lead: 'Without GPS, a drone has to find its path from one small camera and an inertial sensor, with a fixed amount of computing per frame. Our filter stays under 10 million instructions on its most expensive frame.',
   facts: [['Mean position error, 37 hidden flights', '0.569 m'], ['Peak cost per frame, WebAssembly', '8.7 M instr.'], ['Filter state', '450 to 130']],
   tools: 'C++, WebAssembly SIMD, MSCKF, KLT tracking',
-  scene: 'A quadrotor and the landmarks it tracks. The blue line is its path.',
+  scene: 'Grey, the real path. Inertial sensing alone drifts away. With the camera, the estimate stays on it. Illustration.',
   cover: 'vio-frontier',
   details: [
     { h: 'Problem', p: ['The benchmark gives 320 × 240 images at 20 Hz and inertial readings at 200 Hz, and asks for the drone’s position in metres, with no correction of scale afterwards. It scores both the error and the cost of the single most expensive frame. We set ourselves a target of 10 million WebAssembly instructions for that frame.'] },

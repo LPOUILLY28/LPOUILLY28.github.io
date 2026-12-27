@@ -45,13 +45,13 @@
 <section class="stop" id="visual-inertial-odometry"><div class="words">
   <p class="org">EECS 216, UC Berkeley</p>
   <h2>Visual-inertial odometry under a compute budget</h2>
-  <p>A drone has to know where it is from one small camera and an inertial sensor, with a fixed amount of computing per frame. Our filter stays under 10 million instructions on its most expensive frame.</p>
+  <p>Without GPS, a drone has to find its path from one small camera and an inertial sensor, with a fixed amount of computing per frame. Our filter stays under 10 million instructions on its most expensive frame.</p>
   
   
   <table class="res"><tbody><tr><th scope="row">Mean position error, 37 hidden flights</th><td>0.569 m</td></tr><tr><th scope="row">Peak cost per frame, WebAssembly</th><td>8.7 M instr.</td></tr><tr><th scope="row">Filter state</th><td>450 to 130</td></tr></tbody></table>
   <div class="flat"><img src="media/vio-frontier.webp" alt="" width="777" height="598" loading="lazy"></div>
   <p class="acts"><a class="open" href="projects/visual-inertial-odometry.html" data-open="visual-inertial-odometry">Read the project</a><a class="plain" href="PDF/Berkeley/VIO_report.pdf" target="_blank" rel="noopener">Report (PDF)</a></p>
-</div><p class="scene" aria-hidden="true">A quadrotor and the landmarks it tracks. The blue line is its path.</p></section>
+</div><p class="scene" aria-hidden="true">Grey, the real path. Inertial sensing alone drifts away. With the camera, the estimate stays on it. Illustration.</p></section>
 <section class="stop" id="dual-arm-assembly"><div class="words">
   <p class="org">ME 206A / EECS C106A, UC Berkeley</p>
   <h2>Dual-arm assembly with RRT planning</h2>
