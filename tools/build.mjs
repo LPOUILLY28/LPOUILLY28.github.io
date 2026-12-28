@@ -28,7 +28,8 @@ for (const p of projects) fs.writeFileSync(new URL(`projects/${p.id}.html`, root
 <header id="bar"><a href="../index.html#${p.stop ? p.id : 'earlier-work'}" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
 <main class="paper">
 ${paper(p, '../', 'h1')}
-</main>
+</main>${p.details.some(d => d.media?.some(m => m[2] === 'loop')) ? `
+<script type="module">import { loops } from '../js/loops.js'; loops(document);</script>` : ''}
 </body>
 </html>
 `);

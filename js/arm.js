@@ -37,17 +37,19 @@ export function makeArm() {
   // Joint angles that bring the gripper tip to (x, y, z), measured from the base, with pitch phi.
   const solve = (x, y, z, phi) => {
     const r = Math.hypot(x, z) || .001, wx = r - L3 * Math.cos(phi), wy = y - SHOULDER - L3 * Math.sin(phi);
-    const d = Math.min(Math.max(Math.hypot(wx, wy), .5), L1 + L2 - .02);
+    const d = Math.min(Math.max(Math.hypot(wx, wy), 1.03), 2.88)   /* elbow between about 40 and 147 degrees, clear of its singular poses */;
     const A = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)), B = Math.acos((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2));
     const s = Math.atan2(wy, wx) + A, e = B - Math.PI;
     return { yaw: Math.atan2(-z, x), a: s, b: e, c: phi - s - e };
   };
-  const follow = (t, k, kg = k) => {
-    const s = solve(...t.p, t.phi ?? 0);
+  // Move each joint a fraction k of the way to s, by at most `most` radians.
+  const track = (s, roll, grip, k, kg = k, most = Infinity) => {
+    const step = d => Math.min(Math.max(d * k, -most), most);
     let dy = s.yaw - q.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    q.yaw += dy * k; for (const n of 'abc') q[n] += (s[n] - q[n]) * k;
-    q.roll += ((t.roll ?? 0) - q.roll) * k; q.grip += ((t.grip ?? .3) - q.grip) * kg; pose();
+    q.yaw += step(dy); for (const n of 'abc') q[n] += step(s[n] - q[n]);
+    q.roll += (roll - q.roll) * k; q.grip += (grip - q.grip) * kg; pose();
   };
+  const follow = (t, k) => track(solve(...t.p, t.phi ?? 0), t.roll ?? 0, t.grip ?? .3, k);
   pose();
-  return { root, hand, q, pose, follow };
+  return { root, hand, q, pose, solve, track, follow };
 }

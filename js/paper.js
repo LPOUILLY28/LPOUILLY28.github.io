@@ -22,7 +22,7 @@ export const row = p => `<li><a href="projects/${p.id}.html" data-open="${p.id}"
 
 export function paper(p, base = '', h = 'h2', next = true) {
   let n = 0; const s = h === 'h1' ? 'h2' : 'h3', nx = projects[(projects.indexOf(p) + 1) % projects.length];
-  const figure = ([f, c, v]) => `<figure>${v ? `<video src="${base}media/${f}.mp4" poster="${base}media/${f}.webp" controls playsinline preload="none" width="${sizes[f][0]}" height="${sizes[f][1]}" aria-label="${c}"></video>` : img(f, c, base)}<figcaption>Figure ${++n}. ${c}</figcaption></figure>`;
+  const figure = ([f, c, v]) => `<figure>${v === 'loop' ? `<video class="loop" src="${base}media/${f}.mp4" poster="${base}media/${f}.webp" controls muted loop playsinline preload="metadata" width="${sizes[f][0]}" height="${sizes[f][1]}" aria-label="${c}"></video>` : v ? `<video src="${base}media/${f}.mp4" poster="${base}media/${f}.webp" controls playsinline preload="none" width="${sizes[f][0]}" height="${sizes[f][1]}" aria-label="${c}"></video>` : img(f, c, base)}<figcaption>Figure ${++n}. ${c}</figcaption></figure>`;
   const media = m => m ? `<div class="media n${Math.min(m.length, 3)}">${m.map(figure).join('')}</div>` : '';
   return `<header><${h} id="sheet-title" tabindex="-1">${p.title}</${h}>${p.team ? `<p class="team">${p.team}</p>` : ''}<p class="where">${p.org}. ${p.when}.</p></header>
   <div class="abstract"><p>${p.lead}</p>${p.role ? `<p><b>My role.</b> ${p.role[0].toUpperCase() + p.role.slice(1)}${/[\].]$/.test(p.role) ? '' : '.'}</p>` : ''}${p.tools ? `<p><b>Tools.</b> ${p.tools}.</p>` : ''}</div>

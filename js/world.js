@@ -44,7 +44,7 @@ export function createWorld(el, api) {
   });
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
   const ray = new THREE.Raycaster();
-  let W = 1, H = 1, narrow = false, lean = [0, 0], settled = 0;
+  let W = 1, H = 1, narrow = false, lean = [0, 0], settled = 0; const REST = arm.solve(1.5, 2.1, .9, -.5);
 
   function size() {
     W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight; narrow = W < 900 && H > W * .8; R.setSize(W, H, false);
@@ -71,10 +71,12 @@ export function createWorld(el, api) {
       if (q.waits) { if (dt > 5) q.t = t; else if (q === near && settled >= 1) q.t += dt; else if (q !== near || work < .02) q.t = 0; }
       const r = q.tick(q.waits ? q.t : t, q === near && work > .8); if (q === near) goal = r;
     }
-    const g = goal.p, w = work; const T = { p: [1.5 + (g[0] - 1.5) * w, 2.5 + (g[1] - y0 - 2.5) * w, .5 + (g[2] - .5) * w], phi: -.3 + ((goal.phi || 0) + .3) * w, roll: (goal.roll || 0) * w, grip: goal.grip };
+    // Between stops the joints blend with a compact travelling pose, so the arm never passes over its own base.
+    const w = work, to = arm.solve(goal.p[0], goal.p[1] - y0, goal.p[2], goal.phi || 0), J = {}; for (const n in to) J[n] = REST[n] + (to[n] - REST[n]) * w;
     // Catch up softly on arrival, then follow a scripted path exactly so the gripper stays straight and the part stays in it.
-    settled = goal.exact && w > .99 ? Math.min(1, settled + dt) : 0;
-    const soft = 1 - Math.exp(-dt * 7), all = dt > 5; arm.follow(T, all ? 1 : soft + (1 - soft) * ease(settled), all ? 1 : 1 - Math.exp(-dt * 12));
+    settled = (goal.exact || near.waits) && w > .99 ? Math.min(1, settled + dt) : 0;
+    const all = dt > 5, hold = all ? 1 : goal.exact ? ease(settled) : 0, soft = 1 - Math.exp(-dt * 7);
+    arm.track(J, (goal.roll || 0) * w, goal.grip ?? .3, all ? 1 : soft + (1 - soft) * hold, all ? 1 : 1 - Math.exp(-dt * 12), hold === 1 ? Infinity : dt * (2.6 + 8 * hold));
     sun.position.set(bx + 4, 11, 6); sun.target.position.set(bx, 0, -1); floor.position.x = pos.x;
     R.render(scene, cam);
   }

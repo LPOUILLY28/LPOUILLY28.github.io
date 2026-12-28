@@ -1,6 +1,7 @@
 // Page logic: links scroll to the 3D world, opens projects as papers, runs tic-tac-toe.
 import { projects, GROUPS } from './content.js';
 import { paper, row } from './paper.js';
+import { loops } from './loops.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,7 +13,7 @@ let from = null;
 function open(id) {
   const p = projects.find(p => p.id === id); if (!p) return;
   $('#sheet-body').innerHTML = paper(p); if (index.open) index.close();
-  if (!sheet.open) sheet.showModal(); document.documentElement.classList.add('held'); sheet.scrollTop = 0; $('#sheet-title').focus({ preventScroll: true }); from = p.stop ? id : 'earlier-work';
+  if (!sheet.open) sheet.showModal(); loops(sheet); document.documentElement.classList.add('held'); sheet.scrollTop = 0; $('#sheet-title').focus({ preventScroll: true }); from = p.stop ? id : 'earlier-work';
 }
 sheet.addEventListener('close', () => { document.documentElement.classList.remove('held'); $('#sheet-body').innerHTML = ''; if (from) { jump(from, true); $(`#${from} [data-open]`)?.focus({ preventScroll: true }); from = null; } });
 index.addEventListener('close', () => document.documentElement.classList.remove('held'));

@@ -52,3 +52,11 @@ export const line = (p, pts, color = ACCENT, opacity = 1) => {          // a thi
   o.frustumCulled = false; o.set = q => { g.setAttribute('position', new THREE.Float32BufferAttribute(q.flat(), 3)); }; o.set(pts); p.add(o); return o;
 };
 export const FONT = '"CMU Serif", "Latin Modern Roman", Georgia, serif';
+// A small caption that always faces the visitor. write() changes its words.
+export const tag = (p, text, color = INK) => {
+  const c = canvas(520, 68), o = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.tex, transparent: true, depthTest: false })); let now = '';
+  o.write = (words, tint = color) => { if (words + tint === now) return; now = words + tint; c.redraw((x, W, h) => {
+    x.clearRect(0, 0, W, h); x.font = `42px ${FONT}`; const w = x.measureText(words).width + 32; x.fillStyle = '#fbfbfa'; x.beginPath(); x.roundRect((W - w) / 2, 3, w, h - 6, 8); x.fill(); x.lineWidth = 2; x.strokeStyle = tint; x.stroke();
+    x.lineWidth = .8; x.fillStyle = tint; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(words, W / 2, h / 2 + 1); x.strokeText(words, W / 2, h / 2 + 1); }); };
+  o.write(text); o.scale.set(520 / 68 * .3, .3, 1); o.renderOrder = 5; p.add(o); return o;
+};

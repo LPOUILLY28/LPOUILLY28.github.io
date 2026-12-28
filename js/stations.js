@@ -3,7 +3,7 @@
 //   base  where the arm parks        cam / look  camera position and aim, relative to the stop
 //   build(g, hold, api) -> tick(t, near) -> { p, phi, roll, grip } relative to the arm's base; things in `hold` ride in the gripper
 import * as THREE from 'three';
-import { mat, group, box, cyl, ball, torus, tube, slab, lathe, canvas, screen, line, FONT, ACCENT, INK } from './kit.js';
+import { mat, group, box, cyl, ball, torus, tube, slab, lathe, canvas, screen, line, tag, FONT, ACCENT, INK } from './kit.js';
 
 const { sin, cos, PI, min, max, floor, hypot } = Math, DOWN = -PI / 2 + .02;
 const mix = (a, b, k) => a + (b - a) * k, ease = k => { k = min(max(k, 0), 1); return k * k * (3 - 2 * k); };
@@ -17,6 +17,12 @@ const plate = (p, m = mat.steel, s = 1) => {           // the D-shaped engine co
 };
 const idle = (x = 1.9, y = 2.35, z = .9) => (t, m) => ({ p: [x + sin(t * .5) * .16 + m.x * .25, y + sin(t * .7) * .1 + m.y * .2, z + cos(t * .5) * .12], phi: -.25 + sin(t * .4) * .1, roll: sin(t * .35) * .9 });
 const hub = m => m.active ? m : { x: 0, y: 0 };
+
+// Two runs of the group's simulation, read from its own video: leader x and distance travelled, then the angle of each rod. Both rods have the same length.
+const RUNS = {
+  none: [[0.812,0.0,3.141,3.141],[0.812,0.104,3.105,3.136],[0.812,0.228,3.077,3.136],[0.812,0.348,3.074,3.139],[0.812,0.472,3.069,3.144],[0.812,0.595,3.067,3.142],[0.812,0.719,3.064,3.146],[0.812,0.841,3.064,3.146],[0.812,0.963,3.062,3.15],[0.812,1.088,3.059,3.151],[0.812,1.21,3.059,3.147],[0.812,1.334,3.055,3.151],[0.812,1.454,3.058,3.148],[0.812,1.578,3.054,3.153],[0.812,1.699,3.059,3.144],[0.804,1.819,3.055,3.118],[0.797,1.885,3.054,3.094]],
+  slot: [[0.812,0.0,3.141,3.141],[0.812,0.104,3.105,3.136],[0.812,0.228,3.077,3.136],[0.812,0.348,3.074,3.139],[0.812,0.472,3.069,3.144],[0.812,0.595,3.067,3.142],[0.812,0.719,3.064,3.146],[0.812,0.841,3.064,3.146],[0.812,0.963,3.064,3.146],[0.812,1.088,3.059,3.151],[0.812,1.21,3.059,3.147],[0.812,1.334,3.055,3.151],[0.812,1.454,3.058,3.148],[0.812,1.578,3.054,3.153],[0.824,1.69,3.062,3.146],[0.858,1.779,3.079,3.087],[0.87,1.862,3.088,2.973],[0.864,1.96,3.067,2.851],[0.853,2.076,3.021,2.739],[0.844,2.201,2.957,2.621],[0.84,2.288,2.915,2.508],[0.841,2.306,2.914,2.468],[0.841,2.306,2.919,2.461]]
+};
 
 export const stations = [
 { id: 'home', base: -.35, cam: [2.6, 2.2, 8.2], look: [.55, 1.75, 0],
@@ -47,9 +53,7 @@ export const stations = [
     for (let i = 0; i < 9; i++) { const k = i / 9; tube(g, mat.grey, [[mix(2.95, 2.5, k), mix(3.25, TOP + .06, k), -2.6], [mix(2.95, 2.5, k + .06), mix(3.25, TOP + .06, k + .06), -2.6]], .011); }
     for (const r of [1, -1]) box(g, new THREE.MeshBasicMaterial({ color: DRIFT }), .26, .035, .035, 2.5, TOP + .06, -2.6, 0).rotation.z = r * PI / 4;
 
-    // Small captions that always face the visitor.
-    const label = (text, color) => { const c = canvas(384, 68); let w = 0; c.redraw((x, W, h) => { x.font = `42px ${FONT}`; w = x.measureText(text).width + 32; x.fillStyle = '#fbfbfa'; x.beginPath(); x.roundRect((W - w) / 2, 3, w, h - 6, 8); x.fill(); x.lineWidth = 2; x.strokeStyle = color; x.stroke(); x.lineWidth = .8; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, h / 2 + 1); x.strokeText(text, W / 2, h / 2 + 1); });
-      const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.tex, transparent: true, depthTest: false })); o.scale.set(384 / 68 * .3, .3, 1); o.renderOrder = 5; g.add(o); return o; };
+    const label = (text, color) => tag(g, text, color);
     label('no GPS indoors', INK).position.set(1.45, TOP + .3, -2.6);
     const nameA = label('camera + inertial', ACCENT), nameB = label('inertial only', DRIFT);
 
@@ -77,11 +81,11 @@ export const stations = [
       showA(k); showB(k); const away = p.distanceTo(q); ghost.d.visible = cloud.visible = nameB.visible = away > .16; cloud.position.copy(q); cloud.scale.setScalar(.12 + away * .38);
       nameA.position.set(p.x - .1, p.y - .36, p.z); nameB.position.set(q.x, q.y + .42, q.z); nameA.visible = c > 1.4;
       d.updateMatrixWorld(true); for (const o of spots) { o.getWorldPosition(local); eye.worldToLocal(local); const f = local.x / FAR; o.material = f > .05 && f < 1.15 && Math.abs(local.y) < HY * f && Math.abs(local.z) < HX * f ? seen : off; }
-      const x = p.x + SHIFT + 1.9, r = hypot(x, p.z), m = 1.62 / r; return { p: [x * m, 1.95, p.z * m], phi: -.25, grip: .5, exact: true };
+      const x = p.x + SHIFT + 1.9, r = hypot(x, p.z), m = 1.62 / r; return { p: [x * m, 2.5, p.z * m], phi: -.25, grip: .5 };
     };
   } },
 
-{ id: 'dual-arm-assembly', waits: true, base: -1, cam: [2.4, 3.3, 8.2], look: [.55, 1.35, -1.4],
+{ id: 'dual-arm-assembly', waits: true, base: -.85, cam: [2.4, 3.3, 8.2], look: [.55, 1.35, -1.4],
   build(g, hold, api) {
     const H = .8, Z = -1.55; bench(g, 4.6, 2, H, .5, Z - .15);
     const second = api.makeArm(); second.root.scale.setScalar(.82); second.root.position.set(2.45, H, Z - .55); g.add(second.root);
@@ -93,34 +97,49 @@ export const stations = [
     const up = q => [q[0], q[1] + .5, z], V = [-.48, top, z], W = [.75, top, z], T = [], K = []; let c = 0;
     for (const [d, q] of [[0, up(A)], [1, A], [.7, A], [1.3, V], [1.7, W], [1.2, B], [.7, B], [.8, up(B)], [1.2, up(B)], [.8, B], [.7, B], [1.2, W], [1.7, V], [1.3, A], [.7, A], [1, up(A)], [1, up(A)]]) { c += d; T.push(c); K.push([c, q[0], q[1] + G, q[2]]); }
     const way = [A, V, W, B]; line(g, way, ACCENT, .8); for (const w of way) ball(g, mat.accent, .03, ...w).castShadow = false;
-    return t => { const k = t % c, go = k > T[2] - .15 && k < T[6] - .15, back = k > T[10] - .15 && k < T[14] - .15, on = go || back, p = keys(K, k), x = p[0] + 1; carried.visible = on; still.visible = !on; still.position.set(...(k > T[4] && k < T[12] ? B : A));
+    return t => { const k = t % c, go = k > T[2] - .15 && k < T[6] - .15, back = k > T[10] - .15 && k < T[14] - .15, on = go || back, p = keys(K, k), x = p[0] + .85; carried.visible = on; still.visible = !on; still.position.set(...(k > T[4] && k < T[12] ? B : A));
       second.follow({ p: [-.95 + sin(t * .5) * .06, 2.25 + sin(t * .7) * .04, 1.05], phi: -.95, grip: .5 }, 1);
       return { p: [x, p[1], p[2]], phi: -PI / 2, roll: Math.atan2(-p[2], x), grip: on || (k > T[1] + .25 && k < T[2]) || (k > T[9] + .25 && k < T[10]) ? .74 : 1, exact: true }; };
   } },
 
-{ id: 'robot-chain', base: -1.6, cam: [2, 4.3, 7.8], look: [.35, .95, -1.5],
+{ id: 'robot-chain', waits: true, side: .5, base: -1.75, cam: [2.1, 4.7, 7.9], look: [.45, 1.05, -1.7],
   build(g) {
-    const H = .42, cx = .75, cz = -2.1, S = .7; box(g, mat.pale, 5, .06, 2.9, cx, H - .03, cz, .015); box(g, mat.alu, 4.8, .1, 2.7, cx, H - .11, cz, .01); for (const x of [-2, 0, 2]) for (const z of [-1, 1]) box(g, mat.alu, .09, H - .16, .09, cx + x, (H - .16) / 2, cz + z * 1.2, .01);
-    const post = (x, z) => { cyl(g, mat.joint, .07, .5, x, H + .25, z); cyl(g, mat.black, .11, .02, x, H + .01, z); }; post(cx - .5, cz); post(cx + .5, cz);
-    const pow = v => Math.sign(v) * Math.abs(v) ** .7, path = s => [cx + 2 * pow(sin(s)), cz + pow(cos(s))]; line(g, Array.from({ length: 121 }, (_, i) => { const p = path(i / 120 * PI * 2); return [p[0], H + .006, p[1]]; }), '#7c8288', .5); const trail = line(g, [[0, 0, 0], [0, 0, 0]]);
-    const bots = [0, 1, 2].map(i => { const b = group(g, 0, H, 0); cyl(b, i ? mat.shell : mat.accent, .17, .13, 0, .1, 0, 'y', .165, 48); cyl(b, mat.black, .172, .03, 0, .05, 0, 'y', .172, 48); cyl(b, mat.joint, .06, .06, 0, .2, 0); cyl(b, mat.steel, .025, .1, 0, .26, 0); return b; });
-    const rods = [0, 1].map(() => cyl(g, mat.steel, .022, S, 0, 0, 0, 'x', .022, 16));
+    // Three small vehicles carry two rods to the star. Only the last one can sense the post.
+    const H = .3, cx = 1.3, z0 = -1.15, ROD = 56.6 * .0145, RED = '#c2253f', ORANGE = '#d9730d', at = (x, y) => [cx + x, z0 - y];
+    box(g, mat.pale, 3.5, .06, 3.5, cx, H - .03, -2.5, .015); box(g, mat.alu, 3.3, H - .1, 3.3, cx, (H - .1) / 2 + .02, -2.5, .01);
+    const red = new THREE.MeshStandardMaterial({ color: RED, roughness: .45, metalness: .1 }), flat = c => new THREE.MeshBasicMaterial({ color: c });
+    const vehicle = m => {
+      const b = group(g, 0, H, 0); box(b, mat.black, .24, .05, .34, 0, .075, 0, .015); box(b, m, .23, .075, .3, 0, .135, 0, .025);
+      for (const x of [-1, 1]) for (const z of [-1, 1]) { cyl(b, mat.rubber, .062, .05, x * .145, .062, z * .11, 'x', .062, 24); cyl(b, mat.alu, .03, .054, x * .145, .062, z * .11, 'x', .03, 16); }
+      cyl(b, mat.black, .045, .05, 0, .197, -.09); cyl(b, mat.joint, .035, .1, 0, .22, .03); cyl(b, mat.steel, .02, .05, 0, .29, .03); return b;
+    };
+    const bots = [vehicle(red), vehicle(mat.accent), vehicle(mat.accent)], rods = [0, 1].map(() => cyl(g, mat.steel, .024, ROD, 0, 0, 0, 'x', .024, 16));
+    const [px, pz] = at((54 - 97) * .0145, (252 - 129) * .0145), [sx, sz] = at((153 - 97) * .0145, (252 - 76.4) * .0145);
+    cyl(g, mat.joint, .045, .5, px, H + .25, pz); const ring = torus(g, flat('#5d646b'), .19, .007, px, H + .008, pz); ring.rotation.x = PI / 2; ring.castShadow = false;
+    const star = slab(g, new THREE.MeshStandardMaterial({ color: '#e0ac1c', roughness: .5 }), Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? .075 : .18, a = PI / 2 + i * PI / 5; return [cos(a) * r, sin(a) * r]; }), .02, sx, H + .015, sz, .004); star.rotation.x = -PI / 2;
+    const found = group(g, px, H + .56, pz); for (const k of [1, -1]) box(found, flat(ORANGE), .24, .035, .035, 0, 0, 0, 0).rotation.z = k * PI / 4;
+    tag(g, 'goal').position.set(sx + .5, H + .25, sz); const post = tag(g, 'hidden post'), title = tag(g, ''); post.position.set(px - .1, H + .86, pz); title.position.set(cx, H + 1.75, -3.6);
+    const trail = line(g, [[0, 0, 0], [0, 0, 0]], RED, .8);
+    const plan = [['none', 'no inference', RED, 'no inference: collision'], ['slot', 'one time slot each', ACCENT, 'one slot each: goal']], PACE = 4.2, START = 1, REST = 2.8, spans = plan.map(([k]) => START + (RUNS[k].length - 1) / PACE + REST), LOOP = spans[0] + spans[1];
+    const read = (run, f) => { f = min(max(f, 0), run.length - 1.0001); const i = floor(f), u = f - i; return run[i].map((v, n) => mix(v, run[i + 1][n], u)); };
     return t => {
-      // Each follower is dragged at a fixed distance, so the chain bends the way linked rods do.
-      const s = t * .32, q = [path(s - 4), path(s - 4.4), path(s - 4.8)]; for (let i = 0; i <= 90; i++) { q[0] = path(s - 4 + i / 90 * 4); for (const n of [1, 2]) { const [x, z] = q[n - 1], dx = q[n][0] - x, dz = q[n][1] - z, d = hypot(dx, dz) || 1; q[n] = [x + dx / d * S, z + dz / d * S]; } }
-      bots.forEach((b, i) => b.position.set(q[i][0], H, q[i][1])); rods.forEach((r, i) => { const [a, b] = [q[i], q[i + 1]]; r.position.set((a[0] + b[0]) / 2, H + .28, (a[1] + b[1]) / 2); r.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); });
-      trail.set(Array.from({ length: 60 }, (_, i) => { const p = path(s - (59 - i) * .035); return [p[0], H + .012, p[1]]; }));
-      const x = mix(.3, q[0][0], .3) + 1.6, z = mix(cz, q[0][1], .3) + .55; return { p: [x, 1.6, z], phi: DOWN + .12, roll: 0, grip: .45 };
+      const c = t % LOOP, n = c < spans[0] ? 0 : 1, k = c - n * spans[0], [key, name, color, end] = plan[n], run = RUNS[key], f = (k - START) * PACE, over = f >= run.length - 1, q = read(run, f);
+      const P = [at(q[0], q[1])]; for (const a of [q[2], q[3]]) { const [x, z] = P[P.length - 1]; P.push([x + cos(a) * ROD, z + sin(a) * ROD]); }
+      const show = ease(min(k / .35, (spans[n] - k) / .35)); bots.forEach((b, i) => { b.position.set(P[i][0], H, P[i][1]); b.scale.setScalar(max(show, .001)); });
+      rods.forEach((r, i) => { const [a, b] = [P[i], P[i + 1]]; r.position.set((a[0] + b[0]) / 2, H + .31, (a[1] + b[1]) / 2 + .03); r.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); r.scale.setScalar(max(show, .001)); });
+      trail.set(Array.from({ length: 50 }, (_, i) => { const [x, y] = read(run, f * i / 49), [X, Z] = at(x, y); return [X, H + .01, Z]; }));
+      title.write(over ? end : name, color); found.visible = n === 1 && hypot(P[2][0] - px, P[2][1] - pz) < .3; post.write(found.visible ? 'post inferred' : 'hidden post', found.visible ? ORANGE : INK);
+      return { p: [1.75 + sin(t * .3) * .06, 2, -1.15 - min(max(f, 0) / 22, 1) * .3], phi: -1.05, grip: .5 };      // the wrist camera watches the scene
     };
   } },
 
-{ id: 'capstone-dsrl', waits: true, base: -.95, cam: [2.3, 3.1, 7.6], look: [.45, 1.3, -1.3],
+{ id: 'capstone-dsrl', waits: true, base: -.7, cam: [2.3, 3.1, 7.6], look: [.45, 1.3, -1.3],
   build(g, hold) {
     const H = .8, Z = -1.6, y = H + .1; bench(g, 4.3, 1.9, H, .55, Z);
-    const pad = [1.3, Z]; box(g, mat.white, .62, .016, .62, pad[0], H + .008, pad[1], .004); for (const s of [-1, 1]) { box(g, mat.accent, .62, .004, .025, pad[0], H + .018, pad[1] + s * .295, 0); box(g, mat.accent, .025, .004, .62, pad[0] + s * .295, H + .018, pad[1], 0); }
+    const pad = [1.2, Z]; box(g, mat.white, .62, .016, .62, pad[0], H + .008, pad[1], .004); for (const s of [-1, 1]) { box(g, mat.accent, .62, .004, .025, pad[0], H + .018, pad[1] + s * .295, 0); box(g, mat.accent, .025, .004, .62, pad[0] + s * .295, H + .018, pad[1], 0); }
     const cube = box(g, mat.accent, .2, .2, .2, 0, y, 0, .018), held = box(hold, mat.accent, .2, .2, .2, .095, 0, 0, .018);
     // Starting distances of the study, from 12 to 42 cm, drawn at a larger scale. After each success the arm resets the cube.
-    const D = [.27, .39, .15, .33, .42, .21], start = n => { const d = D[n % 6] * 4.6, a = PI + sin(n * 2.4) * .28; return [pad[0] + cos(a) * d, pad[1] - sin(a) * d]; };
+    const D = [.27, .39, .15, .33, .42, .21], start = n => { const d = D[n % 6] * 3.9, a = PI + sin(n * 2.4) * .28; return [pad[0] + cos(a) * d, pad[1] - sin(a) * d]; };
     const reach = line(g, [[0, 0, 0], [0, 0, 0]], '#d9dcde'), up = .5, L = 11, part = (k, a, b) => ease(Math.min(1, Math.max(0, (k - a) / (b - a))));
     // One smooth arch per transfer: straight up, across, straight down.
     const arch = (k, a, b) => { const u = (k - a) / (b - a); return [part(u, .16, .84), Math.min(part(u, 0, .36), part(1 - u, 0, .36))]; };
@@ -130,7 +149,7 @@ export const stations = [
       const q = k < 5.8 ? [0, 1].map(i => mix(s[i], pad[i], go)) : [0, 1].map(i => mix(pad[i], e[i], back));
       const h = k < 1.4 ? 1 - part(k, 0, .8) : k < 4 ? h1 : k < 5.8 ? part(k, 4.5, 5.3) : k < 7.4 ? 1 - part(k, 6, 6.8) : k < 9.7 ? h2 : part(k, 10.2, L);
       held.visible = on; cube.visible = !on; cube.position.set(c[0], y, c[1]); reach.set([[l[0], H + .004, l[1]], [pad[0], H + .004, pad[1]]]);
-      const x = q[0] + .95; return { p: [x, y + .095 + h * up, q[1]], phi: -PI / 2, roll: Math.atan2(-q[1], x), grip: shut ? .43 : .95, exact: true };
+      const x = q[0] + .7; return { p: [x, y + .095 + h * up, q[1]], phi: -PI / 2, roll: Math.atan2(-q[1], x), grip: shut ? .43 : .95, exact: true };
     };
   } },
 
@@ -155,7 +174,7 @@ export const stations = [
     const c = canvas(1024, 512), s = group(g, .1, 2.95, -3.4); box(s, mat.joint, 4.1, 2.1, .06, 0, 0, 0, .02); screen(s, c, 4, 2, 0, 0, .035); for (const x of [-1.5, 1.5]) { box(g, mat.alu, .08, 2.1, .08, .1 + x, 1.05, -3.45, .01); box(g, mat.alu, .4, .04, .5, .1 + x, .02, -3.45, .01); }
     const names = ['yaw', 'a', 'b', 'c', 'roll', 'grip'], label = ['base', 'shoulder', 'elbow', 'wrist', 'roll', 'gripper'], log = [], past = []; let last = -1;
     return t => {
-      const m = api.pointer, aim = m.active ? { p: [mix(-.9, 1.9, (m.x + 1) / 2), 2.2 + m.y * 1.05, 1.7], phi: m.y * .4, roll: m.x * .5, grip: .5 } : { p: [.55 + sin(t * .8) * 1.05, 2.25 + sin(t * 1.25) * .6, 1.7], phi: sin(t * 1.25) * .3, roll: sin(t * .6) * .5, grip: .5 + sin(t * 1.7) * .4 };
+      const m = api.pointer, aim = m.active ? { p: [mix(.1, 1.9, (m.x + 1) / 2), 2.2 + m.y * .9, 1.95], phi: m.y * .4, roll: m.x * .5, grip: .5 } : { p: [.95 + sin(t * .8) * .8, 2.25 + sin(t * 1.25) * .55, 1.95], phi: sin(t * 1.25) * .3, roll: sin(t * .6) * .5, grip: .5 + sin(t * 1.7) * .4 };
       lead.follow(aim, .16); past.push([t, aim]); while (past.length > 2 && t - past[1][0] > .4) past.shift();
       if (t - last > .05 || t < last) { last = t; log.push(names.map(k => lead.q[k])); if (log.length > 130) log.shift();
         c.redraw((x, w, h) => { x.fillStyle = '#fbfbfa'; x.fillRect(0, 0, w, h); x.lineJoin = 'round'; x.font = `34px ${FONT}`;
@@ -178,18 +197,18 @@ export const stations = [
     const carried = O(hold); carried.rotation.set(0, PI / 2, 0); carried.position.x = .02; carried.visible = false; api.game.hits = cells.map(c => c.hit);
     return t => {
       const G = api.game; if (G.move && G.start == null) G.start = t;
-      cells.forEach((c, i) => { c.k.visible = G.board[i] === 'X'; c.o.visible = G.board[i] === 'O' && !(G.move && G.move.cell === i && t - G.start < 2.7); });
+      cells.forEach((c, i) => { c.k.visible = G.board[i] === 'X'; c.o.visible = G.board[i] === 'O' && !(G.move && G.move.cell === i && t - G.start < 4); });
       const off = (p, up) => [p[0] + .85, p[1] + up, p[2]]; carried.visible = false;
       if (G.move) {
-        const e = t - G.start, to = cell(G.move.cell), up = .55, down = .08, a = tray, p = keys([[0, a, up], [.6, a, up], [1, a, down], [1.2, a, down], [1.55, a, up], [2.2, to, up], [2.6, to, down], [2.75, to, down], [3.2, to, up]].map(([s, q, h]) => [s, ...off(q, h)]), Math.min(e, 3.2));
-        carried.visible = e > 1.1 && e < 2.7; if (e > 3.4) { G.start = null; G.done(); }
-        return { p, phi: DOWN, roll: Math.atan2(-p[2], p[0]), grip: e > .9 && e < 2.7 ? .8 : 1, exact: true };
+        const e = t - G.start, to = cell(G.move.cell), up = .55, down = .08, a = tray, p = keys([[0, a, up], [.9, a, up], [1.5, a, down], [1.75, a, down], [2.3, a, up], [3.3, to, up], [3.9, to, down], [4.1, to, down], [4.7, to, up]].map(([s, q, h]) => [s, ...off(q, h)]), Math.min(e, 4.7));
+        carried.visible = e > 1.65 && e < 4; if (e > 4.8) { G.start = null; G.done(); }
+        return { p, phi: DOWN, roll: Math.atan2(-p[2], p[0]), grip: e > 1.4 && e < 4 ? .8 : 1, exact: true };
       }
       return { p: [1 + sin(t * .6) * .25, 1.7, -1.6 + cos(t * .6) * .2], phi: DOWN + .05, grip: .5 };
     };
   } },
 
-{ id: 'formula-student', base: -2.3, cam: [1.9, 3, 8.8], look: [-.05, 1.05, -1.6],
+{ id: 'formula-student', base: -2.85, cam: [1.9, 3, 8.8], look: [-.05, 1.05, -1.6],
   build(g, hold, api) {
     const c = group(g, .85, 0, -3), R = .5, T = (...p) => tube(c, mat.joint, p, .032);
     const wheel = p => { const w = group(p); const tyre = lathe(w, mat.rubber, [[.3, -.15], [.44, -.17], [.49, -.13], [.5, 0], [.49, .13], [.44, .17], [.3, .15]]); tyre.rotation.x = PI / 2; const rim = lathe(w, mat.alu, [[.3, -.15], [.27, -.13], [.27, .1], [.3, .15]]); rim.rotation.x = PI / 2; for (let i = 0; i < 5; i++) { const s = group(w); s.rotation.z = i / 5 * PI * 2; box(s, mat.alu, .07, .25, .04, 0, .15, .08, .01); } cyl(w, mat.steel, .06, .12, 0, 0, .06, 'z'); return w; };
@@ -201,7 +220,7 @@ export const stations = [
     box(c, mat.alu, .62, .36, .46, 1.15, .52, 0, .03); for (let i = 0; i < 6; i++) box(c, mat.steel, .42, .014, .4, 1.1, .74 + i * .045, 0, 0); cyl(c, mat.alu, .16, .1, 1.2, .52, .28, 'z'); box(c, mat.black, .1, .72, .44, .48, .66, 0, .04).rotation.z = -.2; box(c, mat.black, .5, .06, .44, .15, .34, 0, .02); const sw = torus(c, mat.black, .14, .02, -.25, .98, 0); sw.rotation.y = PI / 2 - .2;
     box(c, mat.accent, .06, .26, .1, -1.55, .5, .1, .01).rotation.z = -.2; box(c, mat.accent, .06, .26, .1, -1.55, .5, -.1, .01).rotation.z = -.2;      // brake and throttle pedals
     const h = group(hold, .2), w = wheel(h);
-    return t => { const k = ease((sin(t * .7) + .75) * 1.1); h.rotation.y = -api.arm.q.yaw; w.rotation.z = k > .95 ? -t * 2 : 0; return { p: [mix(1.05, 1.3, k), mix(1.35, .5, k), mix(-1.1, -1.76, k)], phi: 0, grip: .4 }; };
+    return t => { const k = ease((sin(t * .7) + .75) * 1.1); h.rotation.y = -api.arm.q.yaw; w.rotation.z = k > .95 ? -t * 2 : 0; return { p: [mix(1.75, 1.85, k), mix(1.6, .5, k), mix(-1.1, -1.76, k)], phi: 0, grip: .4 }; };
   } },
 
 { id: 'earlier-work', base: -.8, cam: [2.9, 2.9, 7.8], look: [.6, 1.25, -1.1],

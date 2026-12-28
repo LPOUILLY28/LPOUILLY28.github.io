@@ -72,7 +72,7 @@ dialog { border: 0; padding: 0; color: var(--ink); background: #fff; max-width: 
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; margin: 0; } .links a { display: inline-flex; align-items: center; min-height: 44px; }
 .paper article { margin-top: 34px; } .paper article h2, .paper article h3 { font-size: 23px; font-weight: 700; margin-bottom: 10px; } .paper ul { margin: 0 0 14px; padding-left: 22px; } .paper li { margin-bottom: 5px; }
 .media { display: grid; gap: 26px 22px; margin: 22px 0 8px; align-items: end; } .media.n2, .media.n3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-figure { margin: 0; } figure img, figure video { width: auto; max-height: 460px; margin: 0 auto; } figcaption { margin: 10px auto 0; font-size: 16px; line-height: 1.35; text-align: center; max-width: 60ch; }
+figure { margin: 0; } figure img, figure video { width: auto; max-height: 460px; margin: 0 auto; } figure:has(.loop) { grid-column: 1 / -1; } figure .loop { width: 100%; max-height: none; cursor: pointer; } figcaption { margin: 10px auto 0; font-size: 16px; line-height: 1.35; text-align: center; max-width: 60ch; }
 .paper footer { margin-top: 46px; padding-top: 16px; border-top: 1px solid var(--rule); text-align: center; } .paper footer a { display: inline-block; padding: 8px 0; }
 
 @media (max-width: 1180px) and (min-width: 900px) { :root { --col: 350px; } .words { width: 350px; } }
