@@ -183,7 +183,7 @@ export const stations = [
     };
   } },
 
-{ id: 'hackathon', base: -.85, cam: [2.9, 4.1, 7.1], look: [.45, 1.25, -1.2],
+{ id: 'hackathon', base: -.55, cam: [2.9, 4.1, 7.1], look: [.45, 1.25, -1.2],
   build(g, hold, api) {
     const H = .86; bench(g, 4.2, 1.9, H, .3, -1.65);
     const B = [.2, -1.6], s = .5, cell = i => [B[0] + (i % 3 - 1) * s, H + .05, B[1] + (floor(i / 3) - 1) * s], cells = [];
@@ -191,20 +191,24 @@ export const stations = [
     const O = p => { const o = torus(p, mat.accent, .125, .036); o.rotation.x = PI / 2; return o; }, X = p => { const x = group(p); for (const r of [1, -1]) box(x, mat.black, .36, .06, .065, 0, 0, 0, .01).rotation.y = r * PI / 4; return x; };
     for (let i = 0; i < 9; i++) {
       const [x, y, z] = cell(i), hit = new THREE.Mesh(new THREE.BoxGeometry(s, .12, s), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(x, y + .05, z); hit.userData.cell = i; g.add(hit);
-      const o = O(g), k = X(g); o.position.set(x, y + .035, z); k.position.set(x, y + .03, z); o.visible = k.visible = false; cells.push({ hit, o, k });
+      const o = O(g), k = X(g); o.position.set(x, y + .026, z); k.position.set(x, y + .02, z); o.visible = k.visible = false; cells.push({ hit, o, k });
     }
-    const tray = [-1.15, H + .06, -1.4]; box(g, mat.alu, .5, .05, 1, tray[0], H + .025, tray[2], .01); for (let i = 0; i < 3; i++) O(g).position.set(tray[0], H + .086, tray[2] - .32 + i * .32);
-    const carried = O(hold); carried.rotation.set(0, PI / 2, 0); carried.position.x = .02; carried.visible = false; api.game.hits = cells.map(c => c.hit);
-    return t => {
-      const G = api.game; if (G.move && G.start == null) G.start = t;
-      cells.forEach((c, i) => { c.k.visible = G.board[i] === 'X'; c.o.visible = G.board[i] === 'O' && !(G.move && G.move.cell === i && t - G.start < 4); });
-      const off = (p, up) => [p[0] + .85, p[1] + up, p[2]]; carried.visible = false;
-      if (G.move) {
-        const e = t - G.start, to = cell(G.move.cell), up = .55, down = .08, a = tray, p = keys([[0, a, up], [.9, a, up], [1.5, a, down], [1.75, a, down], [2.3, a, up], [3.3, to, up], [3.9, to, down], [4.1, to, down], [4.7, to, up]].map(([s, q, h]) => [s, ...off(q, h)]), Math.min(e, 4.7));
-        carried.visible = e > 1.65 && e < 4; if (e > 4.8) { G.start = null; G.done(); }
-        return { p, phi: DOWN, roll: Math.atan2(-p[2], p[0]), grip: e > 1.4 && e < 4 ? .8 : 1, exact: true };
+    // Four rings wait in the tray, enough for one game. Each one leaves it for good when the arm takes it.
+    const T = [1.32, H + .086, -1.38], slot = i => [T[0], T[1], T[2] + (1.5 - i) * .33], stock = [0, 1, 2, 3].map(i => { const o = O(g); o.position.set(...slot(i)); return o; }); box(g, mat.alu, .42, .05, 1.35, T[0], H + .025, T[2], .01);
+    // The ring sits low between the pads, so the fingertips stop just above the board when the ring touches it.
+    const DEEP = .06, carried = O(hold); carried.rotation.set(0, PI / 2, 0); carried.position.x = DEEP; carried.visible = false; api.game.hits = cells.map(c => c.hit);
+    const TAKE = 1, FREE = 3.85, OPEN = 1.3, SHUT = .8, up = .4; let move = null, e = 0, last = 0;
+    return (t, hold, ready) => {
+      const G = api.game; if (G.move !== move) { move = G.move; e = 0; } else if (move && ready) e += Math.min(Math.max(t - last, 0), .1); last = t;
+      const rings = G.board.filter(v => v === 'O').length, held = !!move && e >= TAKE && e < FREE, taken = rings - (move && e < TAKE ? 1 : 0);
+      cells.forEach((c, i) => { c.k.visible = G.board[i] === 'X'; c.o.visible = G.board[i] === 'O' && !(move && move.cell === i && e < FREE); }); stock.forEach((o, i) => { o.visible = i >= taken; }); carried.visible = held;
+      if (move) {
+        // Down to the ring, close, lift, across, down until the ring rests on the board, open, straight up.
+        const a = slot(rings - 1), b = cells[move.cell].o.position.toArray(), p = keys([[0, a, up], [.7, a, 0], [1.1, a, 0], [1.65, a, up], [2.75, b, up], [3.6, b, 0], [4.1, b, 0], [4.65, b, up]].map(([s, q, h]) => [s, q[0] + .55, q[1] + DEEP + h, q[2]]), Math.min(e, 4.65));
+        if (e > 4.7) G.done();
+        return { p, phi: -PI / 2, roll: Math.atan2(-p[2], p[0]), grip: e > TAKE - .25 && e < FREE ? SHUT : OPEN, exact: true };
       }
-      return { p: [1 + sin(t * .6) * .25, 1.7, -1.6 + cos(t * .6) * .2], phi: DOWN + .05, grip: .5 };
+      return { p: [.95 + sin(t * .6) * .25, 1.75, -1.6 + cos(t * .6) * .2], phi: DOWN + .05, grip: .5 };
     };
   } },
 

@@ -33,7 +33,7 @@ export function makeArm() {
   const finger = s => { const g = group(roll, .75, 0, 0); box(g, mat.black, .08, .13, .1, .04, 0, s * .05, .015); box(g, mat.black, .34, .11, .05, .22, 0, s * .055, .012); box(g, mat.joint, .15, .1, .02, .31, 0, s * .022, .004); return g; };
   const f1 = finger(1), f2 = finger(-1);
   const q = { yaw: Math.PI / 2, a: 2, b: -2.3, c: .3, roll: 0, grip: .3 };
-  const pose = (k = q) => { yaw.rotation.y = k.yaw; a.rotation.z = k.a; b.rotation.z = k.b; c.rotation.z = k.c; roll.rotation.x = k.roll; const w = .02 + Math.min(Math.max(k.grip, 0), 1) * .16; f1.position.z = w; f2.position.z = -w; };
+  const pose = (k = q) => { yaw.rotation.y = k.yaw; a.rotation.z = k.a; b.rotation.z = k.b; c.rotation.z = k.c; roll.rotation.x = k.roll; const w = .02 + Math.min(Math.max(k.grip, 0), 1.3) * .16; f1.position.z = w; f2.position.z = -w; };
   // Joint angles that bring the gripper tip to (x, y, z), measured from the base, with pitch phi.
   const solve = (x, y, z, phi) => {
     const r = Math.hypot(x, z) || .001, wx = r - L3 * Math.cos(phi), wy = y - SHOULDER - L3 * Math.sin(phi);

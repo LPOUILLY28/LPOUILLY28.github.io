@@ -39,7 +39,7 @@ $('#line').innerHTML = stops.map((s, i) => `<a href="#${s.id}" title="${$('h1,h2
 const ticks = $$('#line a'), cart = $('#line i');
 
 // ---- World -------------------------------------------------------------
-const api = { pointer: { x: 0, y: 0, active: false }, game: { board: Array(9).fill(''), move: null, start: null, done() { } } };
+const api = { pointer: { x: 0, y: 0, active: false }, game: { board: Array(9).fill(''), move: null, done() { } } };
 const root = document.documentElement, words = stops.map(s => $('.words', s)), notes = stops.map(s => $('.scene', s));
 let cur = 0, clock = 0, prev = 0, seen = -1;
 function paint(u, dt) {
@@ -89,7 +89,7 @@ function play(i) {
 }
 G.done = () => { G.move = null; if (!end()) say.textContent = 'Your move.'; show(); };
 $('#board').addEventListener('click', e => { const b = e.target.closest('button'); if (b) play(+b.dataset.c); });
-$('#again').addEventListener('click', () => { G.board.fill(''); G.move = G.start = null; over = false; say.textContent = 'You play crosses. Your move.'; dirty = true; show(); });
+$('#again').addEventListener('click', () => { G.board.fill(''); G.move = null; over = false; say.textContent = 'You play crosses. Your move.'; dirty = true; show(); });
 const hit = e => root.dataset.stop === 'hackathon' && world && !e.target.closest?.('a,button,dialog') ? world.cellAt(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2) : -1;
 document.addEventListener('click', e => { const c = hit(e); if (c >= 0) play(c); });
 document.addEventListener('pointermove', e => { document.body.style.cursor = hit(e) >= 0 && !over ? 'pointer' : ''; });

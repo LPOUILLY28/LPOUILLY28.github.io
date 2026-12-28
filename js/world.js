@@ -64,15 +64,16 @@ export function createWorld(el, api) {
     cam.position.copy(pos); cam.position.x += lean[0] * .35; cam.position.y += lean[1] * .2; cam.lookAt(look);
     // The arm rides between stops with its elbow tucked in, then goes to work.
     const bx = (s.x + s.base) * (1 - k) + (e.x + e.base) * k; arm.root.position.x = bx;
-    const work = ease(1 - Math.min(f, 1 - f) * 3.2), y0 = arm.root.position.y;
+    const work = ease(1.25 - Math.min(f, 1 - f) * 3.8), y0 = arm.root.position.y;
     stops.forEach((q, a) => { const d = a === i ? f : a === j ? 1 - f : 9; q.g.visible = Math.abs(a - u) < 1.7; const h = Math.min(1, Math.max(0, 1.25 - d * 4)); q.hold.visible = h > .02; q.hold.scale.setScalar(Math.max(h, .01)); });
     let goal; for (const q of new Set([s, e])) if (q.g.visible) {
       // A pick and place has its own clock. It waits for the arm to be in place, stops when the visitor scrolls away, then starts again.
       if (q.waits) { if (dt > 5) q.t = t; else if (q === near && settled >= 1) q.t += dt; else if (q !== near || work < .02) q.t = 0; }
-      const r = q.tick(q.waits ? q.t : t, q === near && work > .8); if (q === near) goal = r;
+      const r = q.tick(q.waits ? q.t : t, q === near && work > .8, q === near && settled >= 1); if (q === near) goal = r;
     }
     // Between stops the joints blend with a compact travelling pose, so the arm never passes over its own base.
-    const w = work, to = arm.solve(goal.p[0], goal.p[1] - y0, goal.p[2], goal.phi || 0), J = {}; for (const n in to) J[n] = REST[n] + (to[n] - REST[n]) * w;
+    // The goal belongs to the stop, so the last centimetres of the cart's ride are taken off it.
+    const w = work, to = arm.solve(goal.p[0] + Math.min(Math.max(near.x + near.base - bx, -.15), .15), goal.p[1] - y0, goal.p[2], goal.phi || 0), J = {}; for (const n in to) J[n] = REST[n] + (to[n] - REST[n]) * w;
     // Catch up softly on arrival, then follow a scripted path exactly so the gripper stays straight and the part stays in it.
     settled = (goal.exact || near.waits) && w > .99 ? Math.min(1, settled + dt) : 0;
     const all = dt > 5, hold = all ? 1 : goal.exact ? ease(settled) : 0, soft = 1 - Math.exp(-dt * 7);
