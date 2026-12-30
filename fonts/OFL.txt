@@ -102,7 +102,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
-katex-main-regular.woff2 is a subset of KaTeX_Main-Regular:
+The KaTeX_*.woff2 files, css/katex.css and tools/katex.mjs come from KaTeX:
 The MIT License (MIT)
 
 Copyright (c) 2013-2020 Khan Academy and other contributors

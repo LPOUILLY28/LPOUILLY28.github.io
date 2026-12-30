@@ -2,9 +2,17 @@
 // Run it after editing the content:  node tools/build.mjs
 import fs from 'node:fs';
 import { projects } from '../js/content.js';
-import { stop, row, paper } from '../js/paper.js';
+import katex from './katex.mjs';
 
 const root = new URL('..', import.meta.url), SITE = 'https://leopouilly.com/', esc = s => s.replace(/"/g, '&quot;');
+// Typeset the maths first, because the pages need it.
+const maths = {}, set = (k, tex, displayMode) => { maths[k] = katex.renderToString(tex, { displayMode, throwOnError: true, strict: 'error' }); };
+for (const p of projects) for (const d of p.details) for (const x of [...(d.p || []), ...(d.list || [])]) {
+  if (x.startsWith('$$')) for (const t of x.slice(2, -2).split('¦')) { const k = t.trim().replace(/^~/, ''); set('$' + k, k, true); }
+  else for (const [, k] of x.matchAll(/\$([^$]+)\$/g)) set(k, k, false);
+}
+fs.writeFileSync(new URL('js/maths.js', root), `// Written by tools/build.mjs from the LaTeX in content.js. Do not edit.\nexport const maths = ${JSON.stringify(maths, null, 1)};\n`);
+const { stop, row, paper } = await import('../js/paper.js');
 const page = fs.readFileSync(new URL('tools/page.template', root), 'utf8');
 fs.writeFileSync(new URL('index.html', root), page.replace('<!--stops-->', () => projects.filter(p => p.stop).map(stop).join('\n')).replace('<!--rows-->', () => projects.filter(p => !p.stop).map(row).join('\n')));
 fs.mkdirSync(new URL('projects/', root), { recursive: true });
@@ -22,6 +30,7 @@ for (const p of projects) fs.writeFileSync(new URL(`projects/${p.id}.html`, root
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.lead)}">
 <meta property="og:image" content="${SITE}media/${p.cover}.webp">
+<link rel="stylesheet" href="../css/katex.css">
 <link rel="stylesheet" href="../css/site.css">
 </head>
 <body class="page">

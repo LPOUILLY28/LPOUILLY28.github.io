@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2316181b'/%3E%3Cpath d='M8 26V14l9-6 6 7' fill='none' stroke='%23f5f5f3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 27h24' stroke='%234d8fe0' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/cmu-serif-500-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/katex.css">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","rounded-box":"./vendor/RoundedBoxGeometry.js"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Léo Pouilly","alternateName":"Leo Pouilly","url":"https://leopouilly.com/","image":"https://leopouilly.com/media/portrait.webp","jobTitle":"Robotics and mechanical engineering student","affiliation":{"@type":"CollegeOrUniversity","name":"University of California, Berkeley"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Arts et Métiers ParisTech"},"knowsAbout":["Robotics","Visual-inertial odometry","Motion planning","Model predictive control","Reinforcement learning"],"sameAs":["https://www.linkedin.com/in/leo-pouilly","https://github.com/LPOUILLY28"]}</script>

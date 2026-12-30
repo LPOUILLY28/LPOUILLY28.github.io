@@ -1,16 +1,16 @@
 // Turns a project from content.js into HTML. Used by the page and by tools/build.mjs, so both always match.
 import { projects } from './content.js';
 import { sizes } from './sizes.js';
+import { maths } from './maths.js';
 
 export const img = (n, alt, base = '') => { const [w, h] = sizes[n]; return `<img src="${base}media/${n}.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy">`; };
 export const table = f => `<table class="res"><tbody>${f.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`;
 export const url = (u, base = '') => /^https?:/.test(u) ? u : base + u;
-// Maths between {{ }}: single letters in italic, _ and ^ for subscripts and superscripts.
-const up = s => s.replace(/<i>d<\/i>²/g, 'd²').replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>').replace(/(\d) (?=(?:m|cm|mm|kg|s|ms|N|V|mV|Hz|h|min|px|MPa|GPa|kN|rad|km|million|instructions|steps|litres|points|flights)\b)/g, '$1\u00a0');
-const tex = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/[A-Za-z]{2,}|[A-Za-zα-ωε]/g, w => /^d[a-zA-Z]$/.test(w) ? `d<i>${w[1]}</i>` : w.length > 1 ? w : `<i>${w}</i>`)
-  .replace(/([_^])(?:\{([^{}]*)\}|(<i>.<\/i>|[^<]))/g, (_, k, a, b) => k === '_' ? `<sub>${a ?? b}</sub>` : `<sup>${a ?? b}</sup>`);
-const say = s => up(s.replace(/\{\{([\s\S]*?)\}\}(?!\})/g, (_, m) => `<span class="m">${tex(m)}</span>`));
-const para = x => /^\{\{(?:(?!\}\} ).)*\}\}$/.test(x) ? `<p class="eq">${up(tex(x.slice(2, -2))).replace(/ {3,}/g, '<span class="gap"></span>')}</p>` : `<p>${say(x)}</p>`;
+// Maths is typeset at build time by tools/build.mjs and stored in maths.js.
+const units = s => s.replace(/²/g, '<sup>2</sup>').replace(/(\d) (?=(?:m|cm|mm|kg|s|ms|N|V|mV|Hz|h|min|px|MPa|GPa|kN|rad|km|million|instructions|steps|litres|points|flights)\b)/g, '$1\u00a0');
+export const cut = x => x.slice(2, -2).split('¦').map(t => t.trim());
+const say = s => s.split(/(\$[^$]+\$)/).map(t => t[0] === '$' ? maths[t.slice(1, -1)] : units(t)).join('');
+const para = x => x.startsWith('$$') ? `<div class="eq">${cut(x).map(t => `<span${t[0] === '~' ? ' class="on"' : ''}>${maths['$' + t.replace(/^~/, '')]}</span>`).join('')}</div>` : `<p>${say(x)}</p>`;
 const grid = g => g ? `<div class="wide"><table class="grid"><thead><tr>${g[0].map(c => c ? `<th scope="col">${c}</th>` : '<td></td>').join('')}</tr></thead><tbody>${g.slice(1).map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 const links = (p, base) => (p.links || []).map(([t, u]) => `<a href="${url(u, base)}" target="_blank" rel="noopener">${t}</a>`).join('');
 

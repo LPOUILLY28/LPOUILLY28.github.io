@@ -2,7 +2,6 @@
 @font-face { font-family: "CMU Serif"; src: url(../fonts/cmu-serif-500-roman.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "CMU Serif"; src: url(../fonts/cmu-serif-500-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "CMU Serif"; src: url(../fonts/cmu-serif-700-roman.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "CMU Serif"; src: url(../fonts/katex-main-regular.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+2016, U+2020, U+2032, U+2191-2193, U+2200-22FF, U+2212; }
 :root { color-scheme: light; --paper: #f5f5f3; --ink: #16181b; --soft: #55595f; --rule: #c9cbcd; --blue: #1d4f91; --side: max(5vw, 20px); }
 * { box-sizing: border-box; min-width: 0; }
 html { scrollbar-width: thin; }
@@ -74,8 +73,8 @@ dialog { border: 0; padding: 0; color: var(--ink); background: #fff; max-width: 
 .paper article { margin-top: 34px; } .paper article h2, .paper article h3 { font-size: 23px; font-weight: 700; margin-bottom: 10px; } .paper ul { margin: 0 0 14px; padding-left: 22px; } .paper li { margin-bottom: 5px; }
 .media { display: grid; gap: 26px 22px; margin: 22px 0 8px; align-items: end; } .media.n2, .media.n3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 figure { margin: 0; } figure img, figure video { width: auto; max-height: 460px; margin: 0 auto; } figure:has(.loop) { grid-column: 1 / -1; } figure .loop { width: 100%; max-height: none; cursor: pointer; } figcaption { margin: 10px auto 0; font-size: 16px; line-height: 1.35; text-align: center; max-width: 60ch; }
-.eq { overflow-x: auto; margin: 16px 0 18px; padding: 2px 0 4px; font-size: 20px; line-height: 1.7; text-align: center; } .eq .gap { display: inline-block; width: 1.6em; } .paper sub, .paper sup { font-size: .72em; line-height: 0; } .m { overflow-wrap: normal; }
-@media (max-width: 560px) { .grid { font-size: 15px; } .grid th, .grid td { padding: 6px 7px !important; } .eq { font-size: 17px !important; } }
+.eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 14px 38px; margin: 18px 0 22px; font-size: 19px; overflow-x: auto; overflow-y: hidden; } .eq .on { margin-left: -32px; } .eq .katex-display { margin: 0; padding: 3px 0; } .katex { font-size: 1.06em; } .paper sup { font-size: .72em; line-height: 0; }
+@media (max-width: 560px) { .grid { font-size: 15px; } .grid th, .grid td { padding: 6px 7px !important; } .eq { font-size: 16.5px; gap: 12px 30px; } .eq .on { margin-left: -22px; } }
 .wide { overflow-x: auto; margin: 18px 0 20px; } .grid { border-collapse: collapse; margin: 0 auto; border-block: 1.5px solid var(--ink); font-size: 17px; } .grid th, .grid td { padding: 6px 16px; text-align: right; font-weight: 400; vertical-align: top; } .grid td { white-space: nowrap; } .grid :is(th, td):first-child { text-align: left; } .grid thead > tr > * { border-bottom: 1px solid var(--ink); font-style: italic; }
 .paper footer { margin-top: 46px; padding-top: 16px; border-top: 1px solid var(--rule); text-align: center; } .paper footer a { display: inline-block; padding: 8px 0; }
 
