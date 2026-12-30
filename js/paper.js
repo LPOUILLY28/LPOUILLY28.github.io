@@ -5,6 +5,13 @@ import { sizes } from './sizes.js';
 export const img = (n, alt, base = '') => { const [w, h] = sizes[n]; return `<img src="${base}media/${n}.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy">`; };
 export const table = f => `<table class="res"><tbody>${f.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`;
 export const url = (u, base = '') => /^https?:/.test(u) ? u : base + u;
+// Maths between {{ }}: single letters in italic, _ and ^ for subscripts and superscripts.
+const up = s => s.replace(/<i>d<\/i>²/g, 'd²').replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>').replace(/(\d) (?=(?:m|cm|mm|kg|s|ms|N|V|mV|Hz|h|min|px|MPa|GPa|kN|rad|km|million|instructions|steps|litres|points|flights)\b)/g, '$1\u00a0');
+const tex = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/[A-Za-z]{2,}|[A-Za-zα-ωε]/g, w => /^d[a-zA-Z]$/.test(w) ? `d<i>${w[1]}</i>` : w.length > 1 ? w : `<i>${w}</i>`)
+  .replace(/([_^])(?:\{([^{}]*)\}|(<i>.<\/i>|[^<]))/g, (_, k, a, b) => k === '_' ? `<sub>${a ?? b}</sub>` : `<sup>${a ?? b}</sup>`);
+const say = s => up(s.replace(/\{\{([\s\S]*?)\}\}(?!\})/g, (_, m) => `<span class="m">${tex(m)}</span>`));
+const para = x => /^\{\{(?:(?!\}\} ).)*\}\}$/.test(x) ? `<p class="eq">${up(tex(x.slice(2, -2))).replace(/ {3,}/g, '<span class="gap"></span>')}</p>` : `<p>${say(x)}</p>`;
+const grid = g => g ? `<div class="wide"><table class="grid"><thead><tr>${g[0].map(c => c ? `<th scope="col">${c}</th>` : '<td></td>').join('')}</tr></thead><tbody>${g.slice(1).map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 const links = (p, base) => (p.links || []).map(([t, u]) => `<a href="${url(u, base)}" target="_blank" rel="noopener">${t}</a>`).join('');
 
 export const stop = p => `<section class="stop" id="${p.id}"><div class="words">
@@ -27,6 +34,6 @@ export function paper(p, base = '', h = 'h2', next = true) {
   return `<header><${h} id="sheet-title" tabindex="-1">${p.title}</${h}>${p.team ? `<p class="team">${p.team}</p>` : ''}<p class="where">${p.org}. ${p.when}.</p></header>
   <div class="abstract"><p>${p.lead}</p>${p.role ? `<p><b>My role.</b> ${p.role[0].toUpperCase() + p.role.slice(1)}${/[\].]$/.test(p.role) ? '' : '.'}</p>` : ''}${p.tools ? `<p><b>Tools.</b> ${p.tools}.</p>` : ''}</div>
   ${table(p.facts)}${p.links ? `<p class="links">${links(p, base)}</p>` : ''}
-  ${p.details.map(d => `<article><${s}>${d.h}</${s}>${(d.p || []).map(x => `<p>${x}</p>`).join('')}${d.list ? `<ul>${d.list.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${media(d.media)}</article>`).join('')}
+  ${p.details.map(d => `<article><${s}>${d.h}</${s}>${(d.p || []).map(para).join('')}${d.list ? `<ul>${d.list.map(x => `<li>${say(x)}</li>`).join('')}</ul>` : ''}${grid(d.grid)}${media(d.media)}</article>`).join('').replace(/href="@([\w-]+)"/g, `href="${base}projects/$1.html" data-open="$1"`)}
   ${next ? `<footer><p>Next: <a href="${base}projects/${nx.id}.html" data-open="${nx.id}">${nx.title}</a></p></footer>` : ''}`;
 }
