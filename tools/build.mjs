@@ -20,9 +20,9 @@ for (const p of projects) fs.writeFileSync(new URL(`projects/${p.id}.html`, root
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>${p.title} · Léo Pouilly</title>
+<title>${p.title} · Leo Pouilly</title>
 <meta name="description" content="${esc(p.lead)}">
-<meta name="author" content="Léo Pouilly">
+<meta name="author" content="Leo Pouilly">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5f3">
 <link rel="canonical" href="${SITE}projects/${p.id}.html">
@@ -34,7 +34,7 @@ for (const p of projects) fs.writeFileSync(new URL(`projects/${p.id}.html`, root
 <link rel="stylesheet" href="../css/site.css">
 </head>
 <body class="page">
-<header id="bar"><a href="../index.html#${p.stop ? p.id : 'earlier-work'}" class="name">Léo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
+<header id="bar"><a href="../index.html#${p.stop ? p.id : 'earlier-work'}" class="name">Leo Pouilly</a><nav aria-label="Main"><a href="../index.html#education">Education</a><a href="../index.html#contact">Contact</a></nav></header>
 <main class="paper">
 ${paper(p, '../', 'h1')}
 </main>${p.details.some(d => d.media?.some(m => m[2] === 'loop')) ? `

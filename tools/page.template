@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Léo Pouilly, robotics and mechanical engineering</title>
-<meta name="description" content="Léo Pouilly is a robotics and mechanical engineer at UC Berkeley and Arts et Métiers. Projects in visual-inertial odometry, dual-arm planning, model predictive control and reinforcement learning for manipulation.">
-<meta name="author" content="Léo Pouilly">
+<title>Leo Pouilly, robotics and mechanical engineering</title>
+<meta name="description" content="Leo Pouilly is a robotics and mechanical engineer at UC Berkeley and Arts et Métiers. Projects in visual-inertial odometry, dual-arm planning, model predictive control and reinforcement learning for manipulation.">
+<meta name="author" content="Leo Pouilly">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5f3">
 <link rel="canonical" href="https://leopouilly.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://leopouilly.com/">
-<meta property="og:title" content="Léo Pouilly, robotics and mechanical engineering">
+<meta property="og:title" content="Leo Pouilly, robotics and mechanical engineering">
 <meta property="og:description" content="Robotics projects at UC Berkeley and Arts et Métiers, along the rail of a robot arm.">
 <meta property="og:image" content="https://leopouilly.com/media/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/katex.css">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","rounded-box":"./vendor/RoundedBoxGeometry.js"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Léo Pouilly","alternateName":"Leo Pouilly","url":"https://leopouilly.com/","image":"https://leopouilly.com/media/portrait.webp","jobTitle":"Robotics and mechanical engineering student","affiliation":{"@type":"CollegeOrUniversity","name":"University of California, Berkeley"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Arts et Métiers ParisTech"},"knowsAbout":["Robotics","Visual-inertial odometry","Motion planning","Model predictive control","Reinforcement learning"],"sameAs":["https://www.linkedin.com/in/leo-pouilly","https://github.com/LPOUILLY28"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Leo Pouilly","url":"https://leopouilly.com/","image":"https://leopouilly.com/media/portrait.webp","jobTitle":"Robotics and mechanical engineering student","affiliation":{"@type":"CollegeOrUniversity","name":"University of California, Berkeley"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Arts et Métiers ParisTech"},"knowsAbout":["Robotics","Visual-inertial odometry","Motion planning","Model predictive control","Reinforcement learning"],"sameAs":["https://www.linkedin.com/in/leo-pouilly","https://github.com/LPOUILLY28"]}</script>
 </head>
 <body>
 <a class="skip" href="#capstone-dsrl">Skip to projects</a>
@@ -27,7 +27,7 @@
 <div id="scrim" aria-hidden="true"></div>
 
 <header id="bar">
-  <a href="#home" class="name">Léo Pouilly</a>
+  <a href="#home" class="name">Leo Pouilly</a>
   <nav aria-label="Main">
     <button type="button" data-index>Projects</button>
     <a href="#education">Education</a>
@@ -37,10 +37,10 @@
 
 <main>
   <section class="stop" id="home"><div class="words">
-    <h1>Léo Pouilly</h1>
+    <h1>Leo Pouilly</h1>
     <p class="big">I work on robots, from estimating where a drone is to planning how an arm moves.</p>
     <p>I study robotics in the Mechanical Engineering department at UC Berkeley, after Arts et Métiers ParisTech in France. This semester I worked on reinforcement learning, state estimation, motion planning and predictive control.</p>
-    <p class="acts"><a class="open" href="#capstone-dsrl">Follow the rail</a><a class="plain" href="PDF/Leo_Pouilly_Resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
+    <p class="acts"><a class="open" href="#capstone-dsrl">Follow the rail</a><a class="plain" href="PDF/Leo_Pouilly_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></p>
   </div></section>
 
 <!--stops-->
