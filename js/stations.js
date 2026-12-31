@@ -28,6 +28,26 @@ export const stations = [
 { id: 'home', base: -.35, cam: [2.6, 2.2, 8.2], look: [.55, 1.75, 0],
   build(g, hold, api) { const f = group(hold, .02, 0, 0); f.rotation.z = -PI / 2; flange(f); const go = idle(); return t => ({ ...go(t, hub(api.pointer)), grip: .55 }); } },
 
+{ id: 'capstone-dsrl', waits: true, base: -.7, cam: [2.3, 3.1, 7.6], look: [.45, 1.3, -1.3],
+  build(g, hold) {
+    const H = .8, Z = -1.6, y = H + .1; bench(g, 4.3, 1.9, H, .55, Z);
+    const pad = [1.2, Z]; box(g, mat.white, .62, .016, .62, pad[0], H + .008, pad[1], .004); for (const s of [-1, 1]) { box(g, mat.accent, .62, .004, .025, pad[0], H + .018, pad[1] + s * .295, 0); box(g, mat.accent, .025, .004, .62, pad[0] + s * .295, H + .018, pad[1], 0); }
+    const cube = box(g, mat.accent, .2, .2, .2, 0, y, 0, .018), held = box(hold, mat.accent, .2, .2, .2, .095, 0, 0, .018);
+    // Starting distances of the study, from 12 to 42 cm, drawn at a larger scale. After each success the arm resets the cube.
+    const D = [.27, .39, .15, .33, .42, .21], start = n => { const d = D[n % 6] * 3.9, a = PI + sin(n * 2.4) * .28; return [pad[0] + cos(a) * d, pad[1] - sin(a) * d]; };
+    const reach = line(g, [[0, 0, 0], [0, 0, 0]], '#d9dcde'), up = .5, L = 11, part = (k, a, b) => ease(Math.min(1, Math.max(0, (k - a) / (b - a))));
+    // One smooth arch per transfer: straight up, across, straight down.
+    const arch = (k, a, b) => { const u = (k - a) / (b - a); return [part(u, .16, .84), Math.min(part(u, 0, .36), part(1 - u, 0, .36))]; };
+    return t => {
+      const n = floor(t / L), k = t % L, s = start(n), e = start(n + 1), [go, h1] = arch(k, 1.4, 4), [back, h2] = arch(k, 7.4, 9.7);
+      const on = (k > 1.3 && k < 4.15) || (k > 7.3 && k < 9.85), shut = (k > .85 && k < 4.15) || (k > 6.85 && k < 9.85), l = k < 7.3 ? s : e, c = k <= 1.3 ? s : k < 9 ? pad : e;
+      const q = k < 5.8 ? [0, 1].map(i => mix(s[i], pad[i], go)) : [0, 1].map(i => mix(pad[i], e[i], back));
+      const h = k < 1.4 ? 1 - part(k, 0, .8) : k < 4 ? h1 : k < 5.8 ? part(k, 4.5, 5.3) : k < 7.4 ? 1 - part(k, 6, 6.8) : k < 9.7 ? h2 : part(k, 10.2, L);
+      held.visible = on; cube.visible = !on; cube.position.set(c[0], y, c[1]); reach.set([[l[0], H + .004, l[1]], [pad[0], H + .004, pad[1]]]);
+      const x = q[0] + .7; return { p: [x, y + .095 + h * up, q[1]], phi: -PI / 2, roll: Math.atan2(-q[1], x), grip: shut ? .43 : .95, exact: true };
+    };
+  } },
+
 { id: 'visual-inertial-odometry', waits: true, side: .8, base: -1.9, cam: [2.1, 4.9, 8.4], look: [.42, 1.4, -1.7],
   build(root) {
     // A drone crosses a building where GPS does not reach. Two estimates of its path start together:
@@ -130,26 +150,6 @@ export const stations = [
       trail.set(Array.from({ length: 50 }, (_, i) => { const [x, y] = read(run, f * i / 49), [X, Z] = at(x, y); return [X, H + .01, Z]; }));
       title.write(over ? end : name, color); found.visible = n === 1 && hypot(P[2][0] - px, P[2][1] - pz) < .3; post.write(found.visible ? 'post inferred' : 'hidden post', found.visible ? ORANGE : INK);
       return { p: [1.75 + sin(t * .3) * .06, 2, -1.15 - min(max(f, 0) / 22, 1) * .3], phi: -1.05, grip: .5 };      // the wrist camera watches the scene
-    };
-  } },
-
-{ id: 'capstone-dsrl', waits: true, base: -.7, cam: [2.3, 3.1, 7.6], look: [.45, 1.3, -1.3],
-  build(g, hold) {
-    const H = .8, Z = -1.6, y = H + .1; bench(g, 4.3, 1.9, H, .55, Z);
-    const pad = [1.2, Z]; box(g, mat.white, .62, .016, .62, pad[0], H + .008, pad[1], .004); for (const s of [-1, 1]) { box(g, mat.accent, .62, .004, .025, pad[0], H + .018, pad[1] + s * .295, 0); box(g, mat.accent, .025, .004, .62, pad[0] + s * .295, H + .018, pad[1], 0); }
-    const cube = box(g, mat.accent, .2, .2, .2, 0, y, 0, .018), held = box(hold, mat.accent, .2, .2, .2, .095, 0, 0, .018);
-    // Starting distances of the study, from 12 to 42 cm, drawn at a larger scale. After each success the arm resets the cube.
-    const D = [.27, .39, .15, .33, .42, .21], start = n => { const d = D[n % 6] * 3.9, a = PI + sin(n * 2.4) * .28; return [pad[0] + cos(a) * d, pad[1] - sin(a) * d]; };
-    const reach = line(g, [[0, 0, 0], [0, 0, 0]], '#d9dcde'), up = .5, L = 11, part = (k, a, b) => ease(Math.min(1, Math.max(0, (k - a) / (b - a))));
-    // One smooth arch per transfer: straight up, across, straight down.
-    const arch = (k, a, b) => { const u = (k - a) / (b - a); return [part(u, .16, .84), Math.min(part(u, 0, .36), part(1 - u, 0, .36))]; };
-    return t => {
-      const n = floor(t / L), k = t % L, s = start(n), e = start(n + 1), [go, h1] = arch(k, 1.4, 4), [back, h2] = arch(k, 7.4, 9.7);
-      const on = (k > 1.3 && k < 4.15) || (k > 7.3 && k < 9.85), shut = (k > .85 && k < 4.15) || (k > 6.85 && k < 9.85), l = k < 7.3 ? s : e, c = k <= 1.3 ? s : k < 9 ? pad : e;
-      const q = k < 5.8 ? [0, 1].map(i => mix(s[i], pad[i], go)) : [0, 1].map(i => mix(pad[i], e[i], back));
-      const h = k < 1.4 ? 1 - part(k, 0, .8) : k < 4 ? h1 : k < 5.8 ? part(k, 4.5, 5.3) : k < 7.4 ? 1 - part(k, 6, 6.8) : k < 9.7 ? h2 : part(k, 10.2, L);
-      held.visible = on; cube.visible = !on; cube.position.set(c[0], y, c[1]); reach.set([[l[0], H + .004, l[1]], [pad[0], H + .004, pad[1]]]);
-      const x = q[0] + .7; return { p: [x, y + .095 + h * up, q[1]], phi: -PI / 2, roll: Math.atan2(-q[1], x), grip: shut ? .43 : .95, exact: true };
     };
   } },
 
